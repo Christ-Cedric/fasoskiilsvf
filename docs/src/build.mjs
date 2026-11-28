@@ -20,15 +20,15 @@ const chromePath =
 if (!chromePath) throw new Error('Chrome introuvable : définissez CHROME_PATH');
 
 const documents = {
-  design: { src: 'design.md', out: 'design.pdf', footer: 'FasoSkills · Document de conception (Milestone 1)' },
-  report: { src: 'report.md', out: 'report.pdf', footer: 'FasoSkills · Rapport final (Milestone 4)' },
+  design: { src: 'design.md', out: 'design.pdf', footer: 'FasoSkills · Design Document (Milestone 1)' },
+  report: { src: 'report.md', out: 'report.pdf', footer: 'FasoSkills · Final Engineering Report (Milestone 4)' },
 };
 
 async function buildDocument(name) {
   const { src, out, footer } = documents[name];
   const css = readFileSync(join(here, 'style.css'), 'utf8');
   const body = marked.parse(readFileSync(join(here, src), 'utf8'));
-  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
   mkdirSync(join(here, '.build'), { recursive: true });
   const htmlPath = join(here, '.build', `${name}.html`);
   writeFileSync(htmlPath, html);

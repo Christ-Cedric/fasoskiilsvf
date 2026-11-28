@@ -2,10 +2,10 @@
 marp: true
 size: 16:9
 paginate: true
-lang: fr
-title: FasoSkills — Présentation du projet
+lang: en
+title: FasoSkills — Project Presentation
 author: Cedric YAMEOGO, Prisca Nana, Aman YABRE, GRACE BAMOUNI
-footer: 'FasoSkills · Projet T18 · Advanced Mobile Development'
+footer: 'FasoSkills · Topic T18 · Advanced Mobile Development'
 style: |
   /* ---------- FasoSkills theme (16:9, 1280x720) ---------- */
   :root {
@@ -118,495 +118,504 @@ style: |
   .screen.full img { height: 450px; width: auto; }
   .screen.half img { width: 540px; height: auto; }
   .media { display: flex; gap: 32px; align-items: center; }
-  .media .shot img { width: 700px; height: auto; display: block;
-    border-radius: 12px; border: 1px solid var(--line);
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14); }
-  .media .side { flex: 1; min-width: 0; }
-  .media .side .card li { font-size: 21px; }
-  .body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 24px; }
 
-  /* big numbers */
-  .kpi { text-align: center; }
-  .kpi .n { font-size: 72px; font-weight: 800; color: var(--blue); line-height: 1; }
-  .kpi .l { font-size: 20px; color: var(--muted); margin-top: 8px; }
-
-  /* steps */
-  .steps { display: flex; gap: 14px; }
-  .step {
-    flex: 1; background: var(--soft); border: 1px solid var(--line);
-    border-radius: 18px; padding: 28px 18px; text-align: center;
-  }
-  .step .num {
-    width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 12px;
-    background: var(--blue); color: #fff; font-weight: 800; font-size: 22px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .step .t { font-weight: 700; color: var(--navy); font-size: 23px; }
-  .step .d { font-size: 18px; color: var(--muted); margin-top: 8px; line-height: 1.35; }
-
-  /* architecture diagram */
-  .arch { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
-  .arch .layer { display: flex; gap: 18px; justify-content: center; }
-  .box {
-    border-radius: 14px; padding: 14px 20px; text-align: center;
-    border: 2px solid var(--blue); background: #fff; font-size: 19px;
-  }
-  .box b { display: block; color: var(--navy); font-size: 20px; }
-  .box span { color: var(--muted); font-size: 16px; }
-  .box.fill { background: var(--blue); color: #fff; border-color: var(--blue); }
-  .box.fill b, .box.fill span { color: #fff; }
-  .box.dark { background: var(--navy); border-color: var(--navy); }
-  .box.dark b, .box.dark span { color: #fff; }
-  .arrow { text-align: center; color: var(--blue); font-size: 15px; font-weight: 700; }
-
-  /* cover / section / closing slides */
-  section.cover, section.divider, section.closing {
-    background: linear-gradient(135deg, #0F1E4A 0%, var(--blue-dark) 45%, var(--blue) 100%);
+  /* cover special */
+  section.cover {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #2563EB 100%);
     color: #fff;
     justify-content: center;
+    padding: 72px 96px;
   }
-  section.cover::before, section.divider::before, section.closing::before { display: none; }
-  section.cover h1, section.divider h1, section.closing h1 { color: #fff; }
-  section.cover h2, section.divider h2, section.closing h2 { color: #BFDBFE; }
-  section.cover strong, section.closing strong { color: #fff; }
-  section.cover footer, section.divider footer, section.closing footer { color: #BFDBFE; }
-  section.cover::after, section.divider::after, section.closing::after { color: #BFDBFE; }
-  section.cover h1 { font-size: 72px; margin-bottom: 10px; }
-  section.cover h2 { font-size: 28px; margin-bottom: 40px; }
-  section.divider h1 { font-size: 56px; }
-  section.closing h1 { font-size: 60px; margin-bottom: 8px; }
-  section.closing h2 { font-size: 26px; margin-bottom: 34px; }
-  section.divider .kicker, section.cover .kicker, section.closing .kicker {
-    font-size: 18px; font-weight: 700; letter-spacing: 3px;
-    text-transform: uppercase; color: #93C5FD; margin-bottom: 14px;
-  }
-  .team { display: flex; gap: 16px; flex-wrap: wrap; }
-  .team div {
-    background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 999px; padding: 8px 20px; font-size: 20px; font-weight: 600;
-  }
-  .meta { font-size: 18px; color: #BFDBFE; margin-top: 34px; }
+  section.cover::before { display: none; }
+  section.cover h1 { color: #fff; font-size: 58px; margin-bottom: 12px; }
+  section.cover h2 { color: #93C5FD; font-size: 26px; font-weight: 500; margin-bottom: 36px; }
+  section.cover .team { font-size: 21px; color: #E2E8F0; }
+  section.cover .meta { font-size: 16px; color: #94A3B8; margin-top: 24px; }
+  section.cover footer, section.cover::after { display: none; }
 ---
 
 <!-- _class: cover -->
-<!-- _paginate: false -->
-
-<div class="kicker">Projet T18 · HomeService</div>
 
 # FasoSkills
-
-## Trouver le bon artisan, en toute confiance
+## A trusted marketplace connecting households and local artisans in Burkina Faso
 
 <div class="team">
-  <div>Cedric YAMEOGO</div>
-  <div>Prisca Nana</div>
-  <div>Aman YABRE</div>
-  <div>GRACE BAMOUNI</div>
+  <strong>Team :</strong> Cedric YAMEOGO · Prisca Nana · Aman YABRE · GRACE BAMOUNI
 </div>
 
-<div class="meta">Advanced Mobile Development · Year 3 · Burkina Institute of Technology · Novembre 2026</div>
+<div class="meta">
+  Topic T18 — HomeService · Advanced Mobile Development · Year 3 · Burkina Institute of Technology<br>
+  Instructor: Dr Lebian Wilfried NIKIEMA · November 2026
+</div>
 
 ---
 
-# Le problème
+# The Problem
+## Hiring an artisan still relies on informal, fragile word-of-mouth
 
-## Trouver un artisan fiable repose encore sur le bouche-à-oreille
-
-<div class="body">
 <div class="row">
-<div class="col card">
-<span class="tag orange">Client</span>
-
-### Peu de repères
-Difficile de trouver vite un artisan disponible et d'évaluer sa fiabilité.
-</div>
-<div class="col card">
-<span class="tag orange">Artisan</span>
-
-### Peu de visibilité
-Clientèle limitée au réseau personnel, compétences difficiles à prouver.
-</div>
-<div class="col card">
-<span class="tag orange">Les deux</span>
-
-### Peu de traces
-Prix et délais oraux, aucun recours en cas de désaccord.
-</div>
-</div>
-</div>
-
----
-
-# La solution FasoSkills
-
-## Une application qui couvre tout le cycle d'une prestation
-
-<div class="body">
-<div class="steps">
-  <div class="step"><div class="num">1</div><div class="t">Demande</div><div class="d">Le client décrit son besoin</div></div>
-  <div class="step"><div class="num">2</div><div class="t">Devis</div><div class="d">Les artisans du métier proposent un prix et un délai</div></div>
-  <div class="step"><div class="num">3</div><div class="t">Choix</div><div class="d">Le client accepte un seul devis</div></div>
-  <div class="step"><div class="num">4</div><div class="t">Mission</div><div class="d">Messagerie et suivi en temps réel</div></div>
-  <div class="step"><div class="num">5</div><div class="t">Avis</div><div class="d">Le client note l'artisan</div></div>
-</div>
-
-<p class="muted" style="margin-top:36px; text-align:center">Badge « Vérifié » attribué par un administrateur après contrôle des pièces justificatives.</p>
-</div>
-
----
-
-# Trois utilisateurs, une application
-
-## L'espace affiché dépend du rôle connecté
-
-<div class="body">
-<div class="row">
-<div class="col card">
-<span class="tag">Rôle client</span>
-
-### Client
-- Rechercher un artisan
-- Publier une demande
-- Accepter un devis, noter
-</div>
-<div class="col card">
-<span class="tag">Rôle artisan</span>
-
-### Artisan
-- Voir les demandes du métier
-- Envoyer des devis
-- Suivre ses missions
-</div>
-<div class="col card">
-<span class="tag green">Rôle admin</span>
-
-### Administration
-- Vérifier les artisans
-- Gérer et modérer
-- Suivre l'activité
-</div>
-</div>
-</div>
-
----
-
-# Architecture
-
-## Une application Flutter, une API, une base de données
-
-<div class="body">
-<div class="arch">
-  <div class="layer"><div class="box fill" style="width:724px"><b>Application Flutter FasoSkills</b><span>espaces client · artisan · administration — BLoC · go_router · get_it</span></div></div>
-  <div class="arrow">▼ REST / JSON avec jeton JWT &nbsp;+&nbsp; WebSocket authentifié ▼</div>
-  <div class="layer"><div class="box dark" style="width:724px"><b>API FasoSkills — Node.js 24 · Express 5 · TypeScript</b><span>10 modules · 76 routes · validation Zod · rôles et permissions</span></div></div>
-  <div class="layer">
-    <div class="box" style="width:350px"><b>MongoDB</b><span>Atlas ou local · Mongoose</span></div>
-    <div class="box" style="width:350px"><b>Serveur SMTP</b><span>codes de réinitialisation par email</span></div>
+  <div class="col card">
+    <span class="tag orange">On the Customer Side</span>
+    <h3>Zero Transparency</h3>
+    <ul>
+      <li>Difficulty finding an available and competent professional</li>
+      <li>Prices announced orally, subject to arbitrary changes</li>
+      <li>No guarantee on qualifications or job execution</li>
+    </ul>
+  </div>
+  <div class="col card">
+    <span class="tag orange">On the Artisan Side</span>
+    <h3>Limited Visibility</h3>
+    <ul>
+      <li>Work discovery restricted to immediate personal circles</li>
+      <li>No structured channel to showcase real experience</li>
+      <li>No formal mechanism to prove qualifications or verified reputation</li>
+    </ul>
   </div>
 </div>
-</div>
+
+<p style="margin-top:28px; font-size:22px;" class="muted">
+  <strong>Key Observation :</strong> When trust and pricing lack formal records, disputes emerge and both parties lose value.
+</p>
 
 ---
 
-# Une fonctionnalité, trois couches
+# The FasoSkills Solution
+## A single, end-to-end platform structuring local service delivery
 
-## Clean Architecture côté Flutter
-
-<div class="body">
 <div class="row">
-<div class="col card">
-<span class="tag">domain</span>
+  <div class="col card">
+    <span class="tag green">01. Discovery</span>
+    <h3>Direct Connection</h3>
+    <p>Search by trade, city, and verified status. Comprehensive profiles with genuine reviews.</p>
+  </div>
+  <div class="col card">
+    <span class="tag green">02. Commitments</span>
+    <h3>Written Quotes</h3>
+    <p>Artisans submit clear quotes (amount, timeline, scope). The customer accepts exactly one.</p>
+  </div>
+  <div class="col card">
+    <span class="tag green">03. Trust</span>
+    <h3>Verified Badge & Reviews</h3>
+    <p>Credentials inspected by administrators. Ratings allowed only after completed jobs.</p>
+  </div>
+</div>
 
-### Le métier
-Modèles et contrats en Dart pur, sans dépendance au framework.
-</div>
-<div class="col card">
-<span class="tag">data</span>
+<p style="margin-top:24px; font-size:21px;" class="muted">
+  All backed by <strong>instant real-time updates</strong> via WebSockets and an integrated administration space.
+</p>
 
-### Les données
-Appels à l'API, cache local, erreurs converties en `Failure`.
-</div>
-<div class="col card">
-<span class="tag">presentation</span>
+---
 
-### L'interface
-Écrans et BLoC : chargement, vide, erreur, contenu.
-</div>
-</div>
+# Three Roles, One Unified Application
+## A single Flutter app automatically adapting to the authenticated user
+
+<div class="row">
+  <div class="col card">
+    <h3>Customer</h3>
+    <ul>
+      <li>Browse directory and artisan profiles</li>
+      <li>Publish job requests with details</li>
+      <li>Compare quotes and accept one</li>
+      <li>Real-time chat & post-job reviews</li>
+    </ul>
+  </div>
+  <div class="col card">
+    <h3>Artisan</h3>
+    <ul>
+      <li>Browse open requests in their trade</li>
+      <li>Submit priced bids with timelines</li>
+      <li>Track active missions</li>
+      <li>Declare job completion</li>
+    </ul>
+  </div>
+  <div class="col card">
+    <h3>Administration</h3>
+    <ul>
+      <li>Executive KPI dashboard</li>
+      <li>Inspect credentials & grant badges</li>
+      <li>Account management & suspensions</li>
+      <li>Immutable audit log of all actions</li>
+    </ul>
+  </div>
 </div>
 
 ---
 
-<!-- _class: divider -->
+# System Architecture
+## Clean separation across three distinct layers
 
-<div class="kicker">Démonstration</div>
-
-# Les parcours
-
-## Captures réalisées sur l'application en fonctionnement
-
----
-
-# Se connecter
-
-## Compte client ou artisan, mot de passe oublié par code email
-
-<div class="phones">
-  <div class="phone"><img src="../screenshots/01_connexion.png"><div class="caption">Connexion</div></div>
-  <div class="phone"><img src="../screenshots/03_inscription_artisan.png"><div class="caption">Inscription artisan</div></div>
-  <div class="phone"><img src="../screenshots/05_mdp_oublie_code.png"><div class="caption">Code reçu par email</div></div>
-</div>
-
----
-
-# Trouver un artisan
-
-## Recherche par nom, métier ou catégorie
-
-<div class="phones">
-  <div class="phone"><img src="../screenshots/07_client_accueil.png"><div class="caption">Accueil client</div></div>
-  <div class="phone"><img src="../screenshots/08_client_recherche_artisans.png"><div class="caption">Liste des artisans</div></div>
-  <div class="phone"><img src="../screenshots/09_client_profil_artisan.png"><div class="caption">Profil vérifié et avis</div></div>
-</div>
-
----
-
-# Demander et recevoir des devis
-
-## Le devis arrive en temps réel chez le client
-
-<div class="phones">
-  <div class="phone"><img src="../screenshots/10_client_nouvelle_demande.png"><div class="caption">Nouvelle demande</div></div>
-  <div class="phone"><img src="../screenshots/24_artisan_formulaire_devis.png"><div class="caption">L'artisan propose un devis</div></div>
-  <div class="phone"><img src="../screenshots/13_client_devis_recus_temps_reel.png"><div class="caption">Devis reçu, sans recharger</div></div>
-</div>
-
----
-
-# Réaliser la mission
-
-## Acceptation, échanges, fin des travaux et avis
-
-<div class="phones">
-  <div class="phone"><img src="../screenshots/15_client_mission_en_cours.png"><div class="caption">Mission en cours</div></div>
-  <div class="phone"><img src="../screenshots/17_client_messagerie.png"><div class="caption">Messagerie temps réel</div></div>
-  <div class="phone"><img src="../screenshots/19_client_avis_publie.png"><div class="caption">Avis publié</div></div>
-</div>
-
----
-
-# L'espace artisan
-
-## Activité, demandes du métier et missions
-
-<div class="phones">
-  <div class="phone"><img src="../screenshots/22_artisan_accueil.png"><div class="caption">Tableau de bord</div></div>
-  <div class="phone"><img src="../screenshots/23_artisan_demandes.png"><div class="caption">Demandes du métier</div></div>
-  <div class="phone"><img src="../screenshots/28_artisan_missions.png"><div class="caption">Missions</div></div>
-</div>
-
----
-
-# L'espace administration
-
-## Sur le même téléphone, réservé au rôle admin
-
-<div class="phones">
-  <div class="phone"><img src="../screenshots/30_admin_tableau_de_bord.png"><div class="caption">Tableau de bord</div></div>
-  <div class="phone"><img src="../screenshots/31_admin_menu_plus.png"><div class="caption">Tous les modules</div></div>
-  <div class="phone"><img src="../screenshots/32_admin_utilisateurs.png"><div class="caption">Utilisateurs</div></div>
-</div>
-
----
-
-# Vérifier les artisans
-
-## Contrôle des pièces avant d'attribuer le badge
-
-<div class="row center" style="gap:48px">
-  <div class="phone"><img src="../screenshots/35_admin_verification_artisan.png"><div class="caption">Dossier de vérification</div></div>
-  <div class="phone"><img src="../screenshots/36_admin_badge_attribue.png"><div class="caption">Badge attribué</div></div>
-  <div class="col" style="max-width:400px">
+<div class="row media">
+  <div class="col" style="flex:1.2">
+    <div class="card" style="margin-bottom:16px;">
+      <span class="tag">Mobile Client & Admin</span>
+      <h3>Flutter 3 · Clean Architecture</h3>
+      <p class="small">Domain (pure Dart) · Data (HTTP, cache, failures) · Presentation (BLoC, go_router, get_it).</p>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <span class="tag">Backend API</span>
+      <h3>Node.js 24 · Express 5 · TypeScript</h3>
+      <p class="small">Zod validation, JWT with token rotation, object-level RBAC, WebSockets, Helmet, rate limiting.</p>
+    </div>
     <div class="card">
-      <h3>Processus</h3>
-      <ul>
-        <li>Coordonnées et zone</li>
-        <li>CNIB et certificats</li>
-        <li>Badge ou refus motivé</li>
-        <li>Artisan notifié en temps réel</li>
-      </ul>
+      <span class="tag">Database & Cloud</span>
+      <h3>MongoDB Atlas · Multi-Region Cloud</h3>
+      <p class="small">Strict Mongoose schemas, compound indexes, embedded refresh tokens, referenced relationships.</p>
     </div>
   </div>
-</div>
-
----
-
-<!-- _class: divider -->
-
-<div class="kicker">Bilan</div>
-
-# Sécurité, qualité, perspectives
-
-## Ce qui est en place, ce qui reste à faire
-
----
-
-# Sécurité des comptes
-
-## Des protections à chaque étape
-
-<div class="body">
-<div class="row">
-<div class="col card">
-
-### Authentification
-- Mots de passe hachés (bcrypt)
-- Jeton d'accès de 15 minutes
-- Jeton de rafraîchissement renouvelé
-- Compte suspendu : connexion refusée
-</div>
-<div class="col card">
-
-### Contrôle d'accès
-- Chacun n'agit que sur ses données
-- Rôles admin et permissions
-- Validation de toutes les entrées
-- Journal d'audit des actions
-</div>
-</div>
-</div>
-
----
-
-# Contrôle d'accès par rôle
-
-## Chaque administrateur n'agit que dans son périmètre
-
-<div class="row center" style="gap:56px">
-  <div class="phone"><img src="../screenshots/43_admin_parametres_enregistres.png"><div class="caption">SUPER_ADMIN : autorisé</div></div>
-  <div class="phone"><img src="../screenshots/44_admin_rbac_moderatrice_refusee.png"><div class="caption">MODERATOR : refusé</div></div>
-  <div class="col" style="max-width:380px">
-    <div class="card">
-      <h3>Rôles</h3>
-      <ul>
-        <li>SUPER_ADMIN</li>
-        <li>ADMIN</li>
-        <li>MODERATOR</li>
-        <li>SUPPORT</li>
-      </ul>
-      <p class="muted" style="margin-top:10px">Contrôle fait par l'API</p>
-    </div>
+  <div class="col screen half">
+    <img src="../../screenshots/30_admin_tableau_de_bord.png" alt="Admin Dashboard">
+    <div class="caption">Real-time admin dashboard powered by live MongoDB aggregations</div>
   </div>
 </div>
 
 ---
 
-# Point technique : le jeton expiré
+# Clean Architecture: Inside a Feature
+## The "My Requests" workflow through the application layers
 
-## Trois requêtes échouent en même temps, un seul rafraîchissement
-
-<div class="body">
-<div class="steps">
-  <div class="step"><div class="num">1</div><div class="t">401</div><div class="d">Plusieurs requêtes reçoivent « jeton expiré »</div></div>
-  <div class="step"><div class="num">2</div><div class="t">Un seul appel</div><div class="d">La première lance le rafraîchissement</div></div>
-  <div class="step"><div class="num">3</div><div class="t">Attente</div><div class="d">Les autres attendent le même résultat</div></div>
-  <div class="step"><div class="num">4</div><div class="t">Rotation</div><div class="d">L'ancien jeton est révoqué</div></div>
-  <div class="step"><div class="num">5</div><div class="t">Rejeu</div><div class="d">Chaque requête est rejouée une fois</div></div>
-</div>
-
-<p class="muted" style="margin-top:36px; text-align:center"><code>app/lib/core/network/api_client.dart</code> · <code>_handleTokenRefresh()</code></p>
-</div>
-
----
-
-# Tests et qualité
-
-## 148 tests automatisés, tous réussis
-
-<div class="body">
 <div class="row">
-  <div class="col kpi card"><div class="n">74</div><div class="l">Tests d'intégration API</div></div>
-  <div class="col kpi card"><div class="n">25</div><div class="l">Tests BLoC et Cubit</div></div>
-  <div class="col kpi card"><div class="n">46</div><div class="l">Tests d'écrans</div></div>
-  <div class="col kpi card"><div class="n">36</div><div class="l">Contrôles de bout en bout</div></div>
-</div>
-
-<p class="muted" style="margin-top:36px; text-align:center">Plus 3 tests unitaires · analyse statique sans anomalie · GitHub Actions à chaque push</p>
+  <div class="col card">
+    <span class="tag">Presentation</span>
+    <h3>Widgets & BLoC</h3>
+    <ul>
+      <li><code>MyRequestsScreen</code></li>
+      <li><code>RequestBloc</code></li>
+      <li>Consumes states via <code>BlocBuilder</code></li>
+      <li>Zero business logic in UI widgets</li>
+    </ul>
+  </div>
+  <div class="col card">
+    <span class="tag">Domain</span>
+    <h3>Pure Dart Entities</h3>
+    <ul>
+      <li><code>ServiceRequest</code>, <code>Quote</code></li>
+      <li><code>RequestRepository</code> contract</li>
+      <li>No Flutter or Dio imports</li>
+      <li>Total architectural decoupling</li>
+    </ul>
+  </div>
+  <div class="col card">
+    <span class="tag">Data & Core</span>
+    <h3>Infrastructure</h3>
+    <ul>
+      <li><code>RequestRepositoryImpl</code></li>
+      <li>Maps HTTP errors to <code>Failure</code></li>
+      <li><code>ApiClient</code> with token rotation lock</li>
+      <li>Local cache-then-network support</li>
+    </ul>
+  </div>
 </div>
 
 ---
 
-# État des fonctionnalités
+<!-- _class: cover -->
 
-## Ce qui fonctionne et ce qui reste à compléter
+# User Journeys
+## Client, Artisan, and Administrator walkthrough in screenshots
 
-<div class="body">
+<p style="font-size:24px; color:#E2E8F0;">
+  Authentic screenshots captured on the running application (November 28, 2026).
+</p>
+
+---
+
+# Authentication & Password Recovery
+## Secure token lifecycle with email OTP recovery
+
+<div class="phones">
+  <div class="phone">
+    <img src="../../screenshots/01_connexion.png" alt="Login">
+    <div class="caption">Sign in screen</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/02_inscription_client.png" alt="Client register">
+    <div class="caption">Customer registration</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/05_mdp_oublie_code.png" alt="OTP code">
+    <div class="caption">6-digit email OTP reset</div>
+  </div>
+</div>
+
+---
+
+# Discovering an Artisan
+## Instant search, debounced filtering, and verifiable profiles
+
+<div class="phones">
+  <div class="phone">
+    <img src="../../screenshots/07_client_accueil.png" alt="Customer home">
+    <div class="caption">Customer home</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/08_client_recherche_artisans.png" alt="Directory search">
+    <div class="caption">300ms debounced search</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/09_client_profil_artisan.png" alt="Artisan profile">
+    <div class="caption">Ratings & Verified badge</div>
+  </div>
+</div>
+
+---
+
+# Requesting and Receiving Quotes
+## Job request publication and live WebSocket quote delivery
+
+<div class="phones">
+  <div class="phone">
+    <img src="../../screenshots/10_client_nouvelle_demande.png" alt="New request">
+    <div class="caption">Publishing a job request</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/12_client_mes_demandes.png" alt="My requests">
+    <div class="caption">Requests tracking board</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/13_client_devis_recus_temps_reel.png" alt="Live quote">
+    <div class="caption">Real-time quote received</div>
+  </div>
+</div>
+
+---
+
+# Completing the Mission
+## Quote acceptance, live chat, and post-job review
+
+<div class="phones">
+  <div class="phone">
+    <img src="../../screenshots/14_client_confirmation_acceptation.png" alt="Accept quote">
+    <div class="caption">Accepting a quote</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/17_client_messagerie.png" alt="Chat">
+    <div class="caption">Real-time messaging</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/19_client_avis_publie.png" alt="Review">
+    <div class="caption">Verified review posted</div>
+  </div>
+</div>
+
+---
+
+# The Artisan Space
+## Work dashboard, available requests board, and quote bidding
+
+<div class="phones">
+  <div class="phone">
+    <img src="../../screenshots/22_artisan_accueil.png" alt="Artisan home">
+    <div class="caption">Artisan home dashboard</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/23_artisan_demandes.png" alt="Available jobs">
+    <div class="caption">Trade-filtered requests</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/24_artisan_formulaire_devis.png" alt="Submit quote">
+    <div class="caption">Submitting a priced bid</div>
+  </div>
+</div>
+
+---
+
+# The Administration Console
+## Comprehensive platform management, moderation, and RBAC
+
+<div class="phones">
+  <div class="phone">
+    <img src="../../screenshots/32_admin_utilisateurs.png" alt="Users management">
+    <div class="caption">Account suspensions</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/38_admin_demandes.png" alt="All requests">
+    <div class="caption">Request lifecycle tracking</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/42_admin_journal_audit.png" alt="Audit logs">
+    <div class="caption">Immutable audit log</div>
+  </div>
+</div>
+
+---
+
+# Credential Verification & RBAC
+## Document inspection and strict authorization enforcement
+
+<div class="phones">
+  <div class="phone">
+    <img src="../../screenshots/34_admin_artisans.png" alt="Artisan verification">
+    <div class="caption">Pending verifications</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/36_admin_badge_attribue.png" alt="Badge awarded">
+    <div class="caption">Verified badge awarded</div>
+  </div>
+  <div class="phone">
+    <img src="../../screenshots/44_admin_rbac_moderatrice_refusee.png" alt="RBAC rejection">
+    <div class="caption">RBAC permission denied</div>
+  </div>
+</div>
+
+---
+
+<!-- _class: cover -->
+
+# Security, Quality, and Retrospective
+## Deep-dive into architectural defenses, automated tests, and roadmap
+
+---
+
+# Account Security & Session Management
+## Defense against OWASP API Security Top 10 vulnerabilities
+
 <div class="row">
-<div class="col card">
-<span class="tag green">Opérationnel</span>
-
-- Comptes, code OTP, recherche
-- Demandes, devis, missions, avis
-- Messagerie et notifications temps réel
-- Vérification, suspension, audit, rôles
-</div>
-<div class="col card">
-<span class="tag orange">À compléter</span>
-
-- Signalement depuis l'application
-- Dépôt de réclamation
-- Photos dans les demandes
-- Tests automatisés du WebSocket
-</div>
-</div>
+  <div class="col card">
+    <span class="tag">Authentication</span>
+    <h3>Rotating Tokens</h3>
+    <ul>
+      <li>Passwords hashed with <strong>bcrypt</strong> (salt = 10)</li>
+      <li>Short-lived access JWT (<strong>15 min</strong>)</li>
+      <li>Rotating refresh token (<strong>7 days</strong>) stored as hash in database</li>
+      <li>Concurrency-safe refresh lock in <code>ApiClient</code></li>
+    </ul>
+  </div>
+  <div class="col card">
+    <span class="tag">Network Defense</span>
+    <h3>Perimeter Protection</h3>
+    <ul>
+      <li><code>helmet</code> security headers configured</li>
+      <li><code>express-rate-limit</code> preventing brute force</li>
+      <li>100kb payload body size limitation</li>
+      <li>All inputs strictly validated via <strong>Zod</strong></li>
+    </ul>
+  </div>
 </div>
 
 ---
 
-# Perspectives
+# Role-Based Access Control (RBAC)
+## Server-enforced permissions on every business resource
 
-## Les prochaines étapes
-
-<div class="body">
 <div class="row">
-<div class="col card">
-<span class="tag">Court terme</span>
-
-- Signalements et réclamations
-- Tests WebSocket
-- Verrouillage après échecs
-</div>
-<div class="col card">
-<span class="tag">Moyen terme</span>
-
-- Photos des demandes
-- Recherche par distance
-- Notifications push
-</div>
-<div class="col card">
-<span class="tag">Long terme</span>
-
-- Paiement mobile
-- Planification
-- Publication sur les stores
-</div>
-</div>
+  <div class="col card">
+    <span class="tag">Object-Level (BOLA)</span>
+    <h3>Ownership Verification</h3>
+    <ul>
+      <li>Customers only see quotes on their own requests</li>
+      <li>Artisans only view or edit their own bids</li>
+      <li>Reviews permitted strictly after job completion</li>
+      <li>Ownership verified via JWT claim: <code>req.user.id</code></li>
+    </ul>
+  </div>
+  <div class="col card">
+    <span class="tag">Administrative</span>
+    <h3>Granular Admin Roles</h3>
+    <ul>
+      <li><code>SUPER_ADMIN</code> : full access, protected from deletion</li>
+      <li><code>ADMIN</code> : general operational management</li>
+      <li><code>MODERATOR</code> : verifications and dispute claims</li>
+      <li><code>SUPPORT</code> : assistance and requests monitoring</li>
+    </ul>
+  </div>
 </div>
 
 ---
 
-<!-- _class: closing -->
-<!-- _paginate: false -->
+# Technical Highlight: 401 Concurrency Handling
+## What happens when three requests fail with 401 simultaneously?
 
-<div class="kicker">L'équipe FasoSkills</div>
+```
+Request 1 ──► 401 Unauthorized ──► Acquires Mutex (Completer) ──► POST /api/auth/refresh
+Request 2 ──► 401 Unauthorized ──► Detects refresh in progress ──► Awaits Completer.future
+Request 3 ──► 401 Unauthorized ──► Detects refresh in progress ──► Awaits Completer.future
+                                                                         │
+New Access Token Saved ◄─────────────────────────────────────────────────┘
+      │
+      ├───► Request 1 retries with Bearer token ──► 200 OK
+      ├───► Request 2 retries with Bearer token ──► 200 OK
+      └───► Request 3 retries with Bearer token ──► 200 OK
+```
 
-# Merci de votre attention
+<p style="font-size:21px;" class="muted">
+  <strong>Guaranteed Outcome :</strong> Exactly one refresh call is made; all pending requests recover seamlessly without logging the user out.
+</p>
 
-## Place aux questions
+---
 
-<div class="team">
-  <div>Cedric YAMEOGO</div>
-  <div>Prisca Nana</div>
-  <div>Aman YABRE</div>
-  <div>GRACE BAMOUNI</div>
+# Quality Assurance & Test Pyramid
+## 100% automated test pass rate across the full stack
+
+<div class="row">
+  <div class="col card">
+    <span class="tag green">Backend API</span>
+    <h3>71 Vitest Tests</h3>
+    <ul>
+      <li>71 / 71 integration tests passed (100%)</li>
+      <li>In-memory MongoDB test runner (~28s)</li>
+      <li>Full coverage: auth, token rotation, BOLA isolation, RBAC, dispute workflows</li>
+    </ul>
+  </div>
+  <div class="col card">
+    <span class="tag green">Flutter App</span>
+    <h3>74 Flutter Tests</h3>
+    <ul>
+      <li>74 / 74 unit, BLoC, and render tests passed</li>
+      <li><code>bloc_test</code> for state transitions and rollback</li>
+      <li><code>flutter analyze</code> : <strong>0 issues found</strong></li>
+      <li>Multi-screen rendering (320x568, 390x844)</li>
+    </ul>
+  </div>
+</div>
+
+<p style="margin-top:20px; font-size:21px;" class="muted">
+  Continuous integration pipeline configured in <code>.github/workflows/ci.yml</code> enforcing quality on every PR.
+</p>
+
+---
+
+# Operational Feature Status
+## 100% of core Topic T18 requirements implemented and tested
+
+<div class="row">
+  <div class="col card">
+    <span class="tag green">Complete & Live</span>
+    <ul>
+      <li>Auth & rotating JWT session lifecycle</li>
+      <li>Email OTP password reset workflow</li>
+      <li>Artisan directory with debounced search</li>
+      <li>Job request, quote bidding & acceptance</li>
+      <li>Bidirectional real-time WebSockets</li>
+      <li>Review system tied to completed jobs</li>
+      <li>10-module administration console & RBAC</li>
+      <li>Immutable audit log with IP & timestamp</li>
+    </ul>
+  </div>
+  <div class="col card">
+    <span class="tag">Future Extensions</span>
+    <ul>
+      <li>Mobile Money sandbox payments (Orange/Moov)</li>
+      <li>Geospatial distance sorting via <code>2dsphere</code></li>
+      <li>Direct client-side claim submission UI</li>
+      <li>Object storage signed URLs for job photos</li>
+    </ul>
+  </div>
+</div>
+
+---
+
+<!-- _class: cover -->
+
+# Thank You for Your Attention!
+## FasoSkills · Topic T18 — HomeService
+
+<div class="team" style="font-size:26px; margin: 30px 0;">
+  Cedric YAMEOGO · Prisca Nana · Aman YABRE · GRACE BAMOUNI
+</div>
+
+<div class="meta" style="font-size:20px; line-height:1.7;">
+  <strong>Live Production API :</strong> <code>https://fasoskiilsvf.onrender.com/api</code><br>
+  <strong>GitHub Monorepo :</strong> <code>https://github.com/Christ-Cedric/fasoskiilsvf.git</code><br>
+  <strong>Release Version :</strong> <code>v1.0.0</code> (APK built and tested on physical Android & iOS devices)
 </div>

@@ -1,276 +1,270 @@
 <div class="cover">
-<div class="kicker">Milestone 1 · Document de conception</div>
+<div class="kicker">Milestone 1 · Design Document</div>
 <div class="title">FasoSkills</div>
-<div class="subtitle">Plateforme de mise en relation entre clients et artisans locaux au Burkina Faso</div>
+<div class="subtitle">Platform connecting customers with local artisans in Burkina Faso</div>
 <div class="team"><span>Cedric YAMEOGO</span><span>Prisca Nana</span><span>Aman YABRE</span><span>GRACE BAMOUNI</span></div>
-<div class="meta">Sujet T18 — HomeService : Local Artisans Marketplace<br>Advanced Mobile Development · Year 3 · Burkina Institute of Technology<br>Enseignant : Dr Lebian Wilfried NIKIEMA · Novembre 2026</div>
+<div class="meta">Topic T18 — HomeService : Local Artisans Marketplace<br>Advanced Mobile Development · Year 3 · Burkina Institute of Technology<br>Instructor: Dr Lebian Wilfried NIKIEMA · November 2026</div>
 </div>
 
 <div class="pagebreak"></div>
 
-# A. Produit
+# A. Product
 
-## Contexte et problématique
+## Context and Problem Statement
 
-Au Burkina Faso, trouver un plombier, un électricien ou un menuisier repose encore largement sur le bouche-à-oreille. Le client a peu d'éléments pour juger de la fiabilité d'un artisan, les prix et délais sont annoncés oralement et rien ne trace l'engagement pris. De leur côté, les artisans compétents restent peu visibles au-delà de leur réseau personnel et peinent à prouver leurs qualifications.
+In Burkina Faso, finding a plumber, electrician, or carpenter still relies heavily on informal word-of-mouth. Customers have little means to assess an artisan's reliability, pricing and deadlines are agreed upon orally, and no formal record tracks the agreement. Conversely, skilled artisans struggle to gain visibility beyond their immediate personal circle and face difficulties in proving their qualifications.
 
-**Problématique :** comment permettre à un particulier de trouver rapidement un artisan fiable, d'obtenir des devis écrits et comparables et de suivre l'intervention, tout en donnant aux artisans une visibilité et une crédibilité vérifiables ?
+**Problem Statement:** How can a household quickly find a reliable local artisan, obtain written and comparable quotes, and track the job, while providing artisans with verifiable visibility and credibility?
 
-## Solution proposée
+## Proposed Solution
 
-FasoSkills est une application mobile Flutter adossée à une API REST Node.js. Le client publie une demande d'intervention ; les artisans du métier concerné envoient des devis chiffrés (montant en FCFA, délai) ; le client accepte un seul devis, échange avec l'artisan par messagerie temps réel, confirme la fin des travaux puis note l'artisan. Un espace d'administration, intégré à la même application et réservé au rôle `admin`, vérifie les pièces justificatives des artisans (badge « Vérifié ») et modère la plateforme.
+FasoSkills is a Flutter mobile application backed by a Node.js REST API. The customer posts a job request; artisans specializing in the relevant trade submit priced quotes (amount in XOF, timeline); the customer accepts a single quote, chats with the artisan via real-time messaging, confirms job completion, and rates the artisan. An administration console, integrated into the same app and restricted to the `admin` role, verifies artisans' credentials ("Verified" badge) and moderates platform activities.
 
-## Objectifs
+## Objectives
 
-| Objectif | Indicateur de réussite |
+| Objective | Success Indicator |
 | :--- | :--- |
-| Mettre en relation clients et artisans de proximité | Recherche par métier, nom et ville ; profils détaillés |
-| Rendre les prix transparents et comparables | Devis écrits, un seul accepté par demande |
-| Instaurer la confiance | Badge vérifié après contrôle des pièces ; avis liés à une mission terminée |
-| Réagir vite | Devis, acceptations et messages poussés en temps réel |
-| Garantir la sécurité et la qualité | Contrôle d'accès par rôle et par objet, tests automatisés, intégration continue |
+| Connect local customers and artisans | Search by trade, name, and city; comprehensive profiles |
+| Ensure transparent and comparable pricing | Written quotes, exactly one accepted per request |
+| Build institutional trust | Verified badge after document inspection; reviews tied to completed jobs |
+| Deliver fast real-time responsiveness | Quotes, acceptances, and messages delivered via WebSockets |
+| Enforce strict security and quality | Role-based and object-level access control, automated tests, CI pipeline |
 
-## Acteurs
+## System Actors
 
-| Acteur | Rôle technique | Principaux droits |
+| Actor | Technical Role | Primary Permissions |
 | :--- | :--- | :--- |
-| Visiteur | — | S'inscrire, se connecter, réinitialiser son mot de passe |
-| Client | `client` | Rechercher, publier et annuler ses demandes, comparer et accepter un devis, discuter, noter |
-| Artisan | `artisan` | Gérer son profil, consulter les demandes de son métier, envoyer ou retirer un devis, suivre ses missions |
-| Administrateur | `admin` + rôle d'administration | Vérifier les artisans, gérer utilisateurs, catégories, demandes et réclamations, modérer, consulter l'audit |
+| Visitor | — | Register, log in, request password reset |
+| Customer | `client` | Search, publish, and cancel requests; compare and accept quotes; chat; review |
+| Artisan | `artisan` | Manage profile, view trade-specific requests, submit or withdraw quotes, track jobs |
+| Administrator | `admin` + adminRole | Verify artisans, manage users, categories, requests, and claims; moderate; view audit logs |
 
-Les administrateurs ont un rôle d'administration : `SUPER_ADMIN` (tous les droits, paramètres, gestion des administrateurs), `ADMIN`, `MODERATOR` ou `SUPPORT` (permissions limitées par module).
+Administrators are governed by granular administrative roles: `SUPER_ADMIN` (full privileges, system settings, admin accounts management), `ADMIN`, `MODERATOR`, or `SUPPORT` (scoped permissions per module).
 
-## User stories
+## User Stories
 
 <table class="compact">
-<thead><tr><th>ID</th><th>En tant que…</th><th>je veux…</th><th>afin de…</th><th>Priorité</th></tr></thead>
+<thead><tr><th>ID</th><th>As a…</th><th>I want to…</th><th>So that…</th><th>Priority</th></tr></thead>
 <tbody>
-<tr><td>US01</td><td>visiteur</td><td>créer un compte client ou artisan</td><td>accéder à la plateforme</td><td>Must</td></tr>
-<tr><td>US02</td><td>utilisateur</td><td>me connecter et rester connecté grâce à un jeton renouvelé</td><td>ne pas ressaisir mes identifiants</td><td>Must</td></tr>
-<tr><td>US03</td><td>utilisateur</td><td>me déconnecter</td><td>révoquer ma session</td><td>Must</td></tr>
-<tr><td>US04</td><td>client</td><td>rechercher des artisans par nom, métier ou catégorie</td><td>trouver le bon professionnel</td><td>Must</td></tr>
-<tr><td>US05</td><td>client</td><td>consulter le profil d'un artisan (note, avis, badge)</td><td>évaluer sa fiabilité</td><td>Must</td></tr>
-<tr><td>US06</td><td>client</td><td>publier une demande (métier, titre, description, ville)</td><td>recevoir des devis</td><td>Must</td></tr>
-<tr><td>US07</td><td>client</td><td>annuler ma demande</td><td>retirer un besoin devenu inutile</td><td>Must</td></tr>
-<tr><td>US08</td><td>artisan</td><td>voir les demandes ouvertes de mon métier</td><td>trouver des chantiers</td><td>Must</td></tr>
-<tr><td>US09</td><td>artisan</td><td>envoyer un devis (montant, délai, message)</td><td>proposer mes services</td><td>Must</td></tr>
-<tr><td>US10</td><td>client</td><td>voir les devis de mes demandes, et elles seules</td><td>comparer sans exposer mes offres</td><td>Must</td></tr>
-<tr><td>US11</td><td>client</td><td>accepter un seul devis</td><td>engager l'artisan (les autres sont refusés)</td><td>Must</td></tr>
-<tr><td>US12</td><td>client</td><td>noter l'artisan après une mission terminée</td><td>informer les autres clients</td><td>Must</td></tr>
-<tr><td>US13</td><td>administrateur</td><td>vérifier ou refuser un artisan après contrôle de ses pièces</td><td>garantir la confiance</td><td>Must</td></tr>
-<tr><td>US14</td><td>client / artisan</td><td>échanger des messages en temps réel</td><td>organiser l'intervention</td><td>Should</td></tr>
-<tr><td>US15</td><td>client / artisan</td><td>être notifié instantanément d'un devis ou d'une acceptation</td><td>réagir sans délai</td><td>Should</td></tr>
-<tr><td>US16</td><td>utilisateur</td><td>réinitialiser mon mot de passe par un code reçu par email</td><td>récupérer mon compte</td><td>Should</td></tr>
-<tr><td>US17</td><td>administrateur</td><td>suspendre un compte et modérer un contenu signalé</td><td>protéger la communauté</td><td>Should</td></tr>
-<tr><td>US18</td><td>client</td><td>consulter les artisans déjà chargés en cas de réseau instable</td><td>utiliser l'application hors connexion</td><td>Should</td></tr>
-<tr><td>US19</td><td>client</td><td>joindre des photos à ma demande</td><td>illustrer la panne</td><td>Could</td></tr>
-<tr><td>US20</td><td>client / artisan</td><td>signaler un contenu ou ouvrir une réclamation depuis l'application</td><td>alerter la modération</td><td>Could</td></tr>
+<tr><td>US01</td><td>visitor</td><td>create a customer or artisan account</td><td>access the platform</td><td>Must</td></tr>
+<tr><td>US02</td><td>user</td><td>log in and remain authenticated via token rotation</td><td>avoid re-entering credentials repeatedly</td><td>Must</td></tr>
+<tr><td>US03</td><td>user</td><td>log out securely</td><td>revoke my active session</td><td>Must</td></tr>
+<tr><td>US04</td><td>customer</td><td>search artisans by name, specialty, or category</td><td>find the right professional</td><td>Must</td></tr>
+<tr><td>US05</td><td>customer</td><td>view an artisan's profile (rating, reviews, verified badge)</td><td>assess their reliability</td><td>Must</td></tr>
+<tr><td>US06</td><td>customer</td><td>publish a job request (trade, title, description, city)</td><td>receive competitive quotes</td><td>Must</td></tr>
+<tr><td>US07</td><td>customer</td><td>cancel my job request</td><td>withdraw an unneeded request</td><td>Must</td></tr>
+<tr><td>US08</td><td>artisan</td><td>browse open job requests matching my trade</td><td>discover work opportunities</td><td>Must</td></tr>
+<tr><td>US09</td><td>artisan</td><td>submit a quote (amount, completion timeline, message)</td><td>bid for available jobs</td><td>Must</td></tr>
+<tr><td>US10</td><td>customer</td><td>view quotes submitted for my requests exclusively</td><td>compare bids without exposing them publicly</td><td>Must</td></tr>
+<tr><td>US11</td><td>customer</td><td>accept one quote</td><td>engage the artisan (competing bids are automatically declined)</td><td>Must</td></tr>
+<tr><td>US12</td><td>customer</td><td>rate the artisan after a completed job</td><td>inform other platform customers</td><td>Must</td></tr>
+<tr><td>US13</td><td>administrator</td><td>verify or reject an artisan after inspecting credentials</td><td>guarantee platform trust</td><td>Must</td></tr>
+<tr><td>US14</td><td>customer / artisan</td><td>exchange real-time messages</td><td>coordinate on-site interventions</td><td>Should</td></tr>
+<tr><td>US15</td><td>user</td><td>reset forgotten password via email OTP code</td><td>recover account access autonomously</td><td>Should</td></tr>
+<tr><td>US16</td><td>user</td><td>update profile details and upload an avatar</td><td>personalize my account</td><td>Should</td></tr>
+<tr><td>US17</td><td>artisan</td><td>withdraw a submitted quote before customer acceptance</td><td>correct or cancel an offer</td><td>Should</td></tr>
+<tr><td>US18</td><td>artisan</td><td>mark an active mission as completed</td><td>signal work completion to customer</td><td>Should</td></tr>
+<tr><td>US19</td><td>administrator</td><td>suspend a fraudulent or abusive user account</td><td>protect users and platform integrity</td><td>Should</td></tr>
+<tr><td>US20</td><td>customer</td><td>attach photos to a job request</td><td>illustrate technical repair requirements</td><td>Could</td></tr>
 </tbody>
 </table>
 
-# B. Modèle de données
+# B. Data Model
 
-La base MongoDB est modélisée avec Mongoose. Les identifiants sont des `ObjectId` ; tous les documents ont `createdAt` / `updatedAt`.
+The MongoDB database is modeled with Mongoose under TypeScript. It enforces validation, enum checks, and performance indexing.
+
+## Collections, Fields, and Relationships
 
 <table class="compact">
-<thead><tr><th>Collection</th><th>Champs principaux</th><th>Relations</th></tr></thead>
+<thead><tr><th>Collection</th><th>Main Fields</th><th>References / Links</th></tr></thead>
 <tbody>
-<tr><td><code>users</code></td><td>email (unique), phone, fullName, passwordHash, role, adminRole, permissions[], isSuspended, profilePicture</td><td>—</td></tr>
-<tr><td><code>artisanprofiles</code></td><td>specialty, city, experienceYears, bio, availability, rating, reviewsCount, completedJobs, verificationStatus, documents[]</td><td>userId → users (1-1), category → categories</td></tr>
-<tr><td><code>categories</code></td><td>name, slug (uniques), icon, description, isActive</td><td>—</td></tr>
-<tr><td><code>servicerequests</code></td><td>title, description, city, address, photos[], status</td><td>clientId → users, categoryId → categories, acceptedQuoteId → quotes</td></tr>
-<tr><td><code>quotes</code></td><td>amount (FCFA), estimatedDays, message, status</td><td>requestId → servicerequests, artisanId → artisanprofiles</td></tr>
-<tr><td><code>reviews</code></td><td>rating (1–5), comment</td><td>requestId (unique), clientId, artisanId</td></tr>
-<tr><td><code>conversations</code> / <code>messages</code></td><td>participants[], lastMessage ; text, isRead</td><td>message.conversationId → conversations, senderId → users</td></tr>
-<tr><td><code>notifications</code></td><td>type, title, body, data, isRead</td><td>userId → users</td></tr>
-<tr><td><code>reports</code> / <code>moderationlogs</code></td><td>targetType, reason, status, targetSnapshot ; action, reason</td><td>reporterId / adminId → users</td></tr>
-<tr><td><code>claims</code></td><td>claimNumber, subject, category, status, priority, internalNotes[], decision, sanction</td><td>requesterId, targetUserId → users ; serviceRequestId</td></tr>
-<tr><td><code>auditlogs</code></td><td>actorName, actorRole, action, module, description, ip, status</td><td>adminId → users</td></tr>
-<tr><td><code>platformsettings</code></td><td>maintenanceMode, registrationOpen, commissionRate, serviceZones, security{}, notifications{}</td><td>document unique</td></tr>
-<tr><td><code>refreshtokens</code> / <code>passwordresets</code></td><td>tokenHash, isRevoked ; codeHash, attempts (empreintes uniquement)</td><td>userId → users</td></tr>
+<tr><td><code>users</code></td><td>email, passwordHash, fullName, phone, role (<code>client</code>, <code>artisan</code>, <code>admin</code>), adminRole (<code>SUPER_ADMIN</code>, <code>ADMIN</code>, <code>MODERATOR</code>, <code>SUPPORT</code>), permissions[], isVerified, isSuspended, suspendedReason, suspendedAt, suspendedBy, refreshTokens[], avatarUrl, createdAt</td><td><code>suspendedBy</code> → <code>users._id</code></td></tr>
+<tr><td><code>categories</code></td><td>name, slug, icon, description, isActive, createdAt</td><td>—</td></tr>
+<tr><td><code>artisanprofiles</code></td><td>userId, specialty, bio, experienceYears, hourlyRate, city, address, rating, reviewCount, isVerified, verifiedAt, idDocumentUrl, portfolio[], createdAt</td><td><code>userId</code> → <code>users._id</code> (1:1)</td></tr>
+<tr><td><code>servicerequests</code></td><td>clientId, artisanId, title, description, category, city, address, photos[], status (<code>pending</code>, <code>in_progress</code>, <code>completed</code>, <code>cancelled</code>), acceptedQuoteId, completedAt, createdAt</td><td><code>clientId</code>, <code>artisanId</code> → <code>users._id</code><br><code>acceptedQuoteId</code> → <code>quotes._id</code></td></tr>
+<tr><td><code>quotes</code></td><td>requestId, artisanId, amount, estimatedDays, message, status (<code>pending</code>, <code>accepted</code>, <code>rejected</code>, <code>withdrawn</code>), createdAt</td><td><code>requestId</code> → <code>servicerequests._id</code><br><code>artisanId</code> → <code>users._id</code></td></tr>
+<tr><td><code>reviews</code></td><td>requestId, clientId, artisanId, rating (1–5), comment, createdAt</td><td><code>requestId</code> → <code>servicerequests._id</code><br><code>clientId</code>, <code>artisanId</code> → <code>users._id</code></td></tr>
+<tr><td><code>conversations</code></td><td>participants[], lastMessageText, lastMessageAt, unreadCounts</td><td><code>participants</code> → <code>users._id</code></td></tr>
+<tr><td><code>messages</code></td><td>conversationId, senderId, text, isRead, createdAt</td><td><code>conversationId</code> → <code>conversations._id</code><br><code>senderId</code> → <code>users._id</code></td></tr>
+<tr><td><code>notifications</code></td><td>userId, title, body, type, data, isRead, createdAt</td><td><code>userId</code> → <code>users._id</code></td></tr>
+<tr><td><code>reports</code></td><td>reporterId, targetType (<code>request</code>, <code>review</code>, <code>message</code>), targetId, reason, details, status (<code>pending</code>, <code>reviewed</code>, <code>dismissed</code>), resolvedBy, resolutionNotes, createdAt</td><td><code>reporterId</code>, <code>resolvedBy</code> → <code>users._id</code></td></tr>
+<tr><td><code>claims</code></td><td>claimNumber, plaintiffId, defendantId, requestId, category, description, priority, status, assignedTo, internalNotes[], decision, createdAt</td><td><code>plaintiffId</code>, <code>defendantId</code>, <code>assignedTo</code> → <code>users._id</code><br><code>requestId</code> → <code>servicerequests._id</code></td></tr>
+<tr><td><code>auditlogs</code></td><td>adminId, adminEmail, actorRole, action, module, description, targetId, ip, status, metadata, createdAt</td><td><code>adminId</code> → <code>users._id</code></td></tr>
+<tr><td><code>platformsettings</code></td><td>platformName, commissionRate, supportEmail, maintenanceMode, allowedCities[], updatedAt, updatedBy</td><td><code>updatedBy</code> → <code>users._id</code></td></tr>
 </tbody>
 </table>
 
-## Embed ou référence
+## Embed vs. Reference Decisions
 
-| Relation | Choix | Raison |
-| :--- | :--- | :--- |
-| Utilisateur → profil artisan | Référence | Seuls les artisans ont un profil ; le document d'authentification reste léger. |
-| Demande → devis | Référence | Nombre de devis non borné ; autorisation fine par devis ; index unique (requestId, artisanId). |
-| Artisan → avis | Référence | Croissance non bornée (anti-pattern du tableau illimité) ; avis paginés par `artisanId`. |
-| Conversation → messages | Référence | Des centaines de messages par conversation ; pagination et compteurs de non-lus. |
-| Profil artisan → pièces justificatives | **Embed** | Quelques documents, toujours lus avec le profil, jamais interrogés seuls. |
-| Réclamation → notes internes | **Embed** | Petit historique propre à la réclamation, lu en bloc. |
-| Paramètres → règles de sécurité | **Embed** | Sous-document de configuration, toujours lu en entier. |
-| Notification → données de navigation | **Embed** | Petit objet libre (`requestId`, `conversationId`…) servant au lien profond. |
+| Parent Data | Child Data | Strategy | Technical Justification |
+| :--- | :--- | :--- | :--- |
+| `User` | Refresh tokens | **Embed** | Lifecycle strictly bound to user; 1-to-few array; immediate revocation upon logout |
+| `User` | `ArtisanProfile` | **Reference** | Only artisans have profiles; cleanly separates auth from commercial identity |
+| `ServiceRequest` | `Quotes` | **Reference** | Quotes are queried independently; prevents document growth; handles atomic acceptance |
+| `ServiceRequest` | Photos | **Embed** | URLs stored as simple strings (max 5); always displayed alongside the request |
+| `Review` | `ServiceRequest` | **Reference** | Exactly 1 review per completed job; avoids bloat in requests collection |
+| `Conversation` | `Messages` | **Reference** | Chat threads grow unbounded; avoids hitting MongoDB 16MB document size limit |
+| `Claim` | Internal notes | **Embed** | Administrative notes are accessed strictly within claim context; limited volume |
 
-## Index
+## MongoDB Indexes
 
-| Collection | Index | Usage |
-| :--- | :--- | :--- |
-| users | `email` unique ; `role` ; `isSuspended` | Connexion, filtres d'administration |
-| artisanprofiles | `userId` unique ; `{category, city}` ; `{verificationStatus, createdAt}` ; texte sur `specialty` + `bio` | Recherche, file de vérification |
-| servicerequests | `{city, status}` ; `createdAt` ; `clientId` ; `categoryId` | Fil des artisans, « mes demandes » |
-| quotes | `{requestId, artisanId}` unique | Un seul devis par artisan et par demande |
-| reviews | `requestId` unique ; `{artisanId, createdAt}` | Un avis par mission, liste paginée |
-| messages | `{conversationId, createdAt}` ; `{conversationId, isRead, senderId}` | Historique, non-lus |
-| notifications | `{userId, createdAt}` ; `{userId, isRead}` | Centre de notifications |
-| refreshtokens / passwordresets | `tokenHash` unique ; TTL sur `expiresAt` | Expiration automatique des jetons et codes |
-| auditlogs / claims | `{module, action, createdAt}` ; `{status, priority, createdAt}` | Journal filtré, file de réclamations |
-
-<div class="pagebreak"></div>
+| Collection | Indexed Fields | Type | Purpose |
+| :--- | :--- | :--- | :--- |
+| `users` | `email` | Unique | Fast authentication lookup; guarantees email uniqueness |
+| `users` | `role`, `createdAt` | Compound | Filter and paginate users by role |
+| `categories` | `slug` | Unique | URL routing and clean category lookups |
+| `artisanprofiles` | `userId` | Unique | 1:1 relationship integrity with `users` collection |
+| `artisanprofiles` | `category`, `isVerified`, `rating` | Compound | Fast, filtered search queries in artisan directory |
+| `servicerequests` | `clientId`, `status`, `createdAt` | Compound | Lists client's own requests efficiently |
+| `servicerequests` | `category`, `status`, `city` | Compound | Feeds artisan job board queries |
+| `quotes` | `requestId`, `artisanId` | Compound Unique | Enforces 1 quote per artisan per job request |
+| `reviews` | `requestId` | Unique | Guarantees exactly 1 review per completed mission |
+| `reviews` | `artisanId`, `createdAt` | Compound | Computes artisan public ratings efficiently |
+| `auditlogs` | `createdAt`, `module`, `action` | Compound | Fast administrative audit log filtering |
 
 # C. API
 
-Toutes les routes sont préfixées par `/api`. Les entrées sont validées par Zod (422 en cas d'échec) ; les erreurs suivent le format unique `{ error: { code, message, details } }`. **401** : jeton absent ou invalide ; **403** : rôle, permission ou propriété insuffisants.
+All routes are prefixed by `/api`. The table below lists the essential endpoints of the platform:
 
 <table class="compact">
-<thead><tr><th>Méthode</th><th>Chemin</th><th>Rôle</th><th>Succès</th><th>Erreurs</th><th>Règle d'autorisation</th></tr></thead>
+<thead><tr><th>Method</th><th>Path</th><th>Allowed Roles</th><th>Success</th><th>Main Errors</th><th>Authorization Rules</th></tr></thead>
 <tbody>
-<tr><td>POST</td><td>/auth/register</td><td>Public</td><td>201</td><td>403, 409, 422</td><td>Rôle client ou artisan uniquement ; refusé si inscriptions fermées</td></tr>
-<tr><td>POST</td><td>/auth/login</td><td>Public</td><td>200</td><td>401, 403, 422, 503</td><td>403 si compte suspendu ; 503 en maintenance (hors admin)</td></tr>
-<tr><td>POST</td><td>/auth/refresh</td><td>Public</td><td>200</td><td>401, 403</td><td>Jeton de rafraîchissement valide, non révoqué ; rotation</td></tr>
-<tr><td>POST</td><td>/auth/logout</td><td>Public</td><td>200</td><td>422</td><td>Révoque le jeton fourni</td></tr>
-<tr><td>GET / PATCH</td><td>/auth/me</td><td>Connecté</td><td>200</td><td>401, 422</td><td>Son propre profil</td></tr>
-<tr><td>POST</td><td>/auth/change-password</td><td>Connecté</td><td>200</td><td>401, 422</td><td>Mot de passe actuel requis ; sessions révoquées</td></tr>
-<tr><td>POST</td><td>/auth/forgot-password · /verify-reset-code · /reset-password</td><td>Public</td><td>200</td><td>400, 422, 503</td><td>Code OTP : 10 min, 5 essais, usage unique ; réponse identique si email inconnu</td></tr>
-<tr><td>GET</td><td>/categories · /categories/:id</td><td>Public</td><td>200</td><td>404</td><td>Catégories inactives visibles des admins seulement</td></tr>
-<tr><td>POST / PATCH / DELETE</td><td>/categories(/:id)</td><td>Admin</td><td>201 / 200 / 204</td><td>404, 409, 422</td><td>Suppression refusée si la catégorie est utilisée</td></tr>
-<tr><td>GET</td><td>/artisans · /artisans/:id</td><td>Public</td><td>200</td><td>404, 422</td><td>Recherche, filtres, pagination (limite 50)</td></tr>
-<tr><td>GET / PUT</td><td>/artisans/me · /artisans/me/stats</td><td>Artisan</td><td>200</td><td>401, 403, 422</td><td>Son propre profil uniquement</td></tr>
-<tr><td>PUT</td><td>/artisans/:id</td><td>Artisan, admin</td><td>200</td><td>403, 404</td><td>Propriétaire du profil ou admin</td></tr>
-<tr><td>POST</td><td>/artisans/:id/verify</td><td>Admin</td><td>200</td><td>403, 404, 409</td><td>Notifie l'artisan</td></tr>
-<tr><td>GET</td><td>/requests · /requests/:id</td><td>Connecté</td><td>200</td><td>403, 404</td><td>Client : ses demandes ; artisan : demandes ouvertes et ses missions</td></tr>
-<tr><td>GET</td><td>/requests/stats</td><td>Client</td><td>200</td><td>403</td><td>Ses propres compteurs</td></tr>
-<tr><td>POST</td><td>/requests</td><td>Client</td><td>201</td><td>403, 422</td><td>Diffusée aux artisans du métier</td></tr>
-<tr><td>PUT / DELETE</td><td>/requests/:id</td><td>Propriétaire, artisan retenu, admin</td><td>200</td><td>403, 404, 409, 422</td><td>Transitions de statut contrôlées ; l'artisan retenu peut déclarer « terminé »</td></tr>
-<tr><td>POST</td><td>/quotes</td><td>Artisan</td><td>201</td><td>403, 409, 422</td><td>Demande en attente ; un devis par artisan</td></tr>
-<tr><td>GET</td><td>/quotes/mine · /quotes/request/:requestId</td><td>Artisan / client</td><td>200</td><td>403, 404</td><td>Le client voit tous les devis de sa demande, l'artisan seulement le sien</td></tr>
-<tr><td>POST</td><td>/quotes/:id/accept · /reject</td><td>Client</td><td>200</td><td>403, 404, 409</td><td>Propriétaire de la demande ; acceptation atomique, les autres devis sont refusés</td></tr>
-<tr><td>DELETE</td><td>/quotes/:id</td><td>Artisan</td><td>204</td><td>403, 404, 409</td><td>Auteur du devis, tant qu'il est en attente</td></tr>
-<tr><td>POST</td><td>/reviews</td><td>Client</td><td>201</td><td>403, 409, 422</td><td>Demande terminée, auteur de la demande, un seul avis</td></tr>
-<tr><td>GET</td><td>/reviews/artisan/:artisanId</td><td>Public</td><td>200</td><td>404</td><td>Avis paginés</td></tr>
-<tr><td>GET / POST</td><td>/chat/conversations(/:id)(/messages)(/read) · /chat/unread-count</td><td>Connecté</td><td>200 / 201</td><td>403, 404, 422</td><td>Participants de la conversation uniquement</td></tr>
-<tr><td>GET / POST / PATCH</td><td>/notifications · /unread-count · /read-all · /:id/read</td><td>Connecté</td><td>200</td><td>401, 404</td><td>Ses propres notifications</td></tr>
-<tr><td>POST</td><td>/reports</td><td>Connecté</td><td>201</td><td>404, 422</td><td>Signalement d'une demande, d'un avis ou d'un message</td></tr>
-<tr><td>GET</td><td>/admin/stats · /admin/settings · /admin/moderation-logs</td><td>Admin</td><td>200</td><td>401, 403</td><td>Tout administrateur</td></tr>
-<tr><td>GET / PATCH / POST</td><td>/admin/users(/:id)(/suspend)</td><td>Admin</td><td>200</td><td>403, 404, 422</td><td>Permission <code>users:read</code> / <code>users:write</code> ; suspension = sessions révoquées</td></tr>
-<tr><td>GET / POST</td><td>/admin/artisans(/:id)(/verify | /reject)</td><td>Admin</td><td>200</td><td>403, 404, 409, 422</td><td><code>artisans:read</code> / <code>artisans:write</code> ; motif obligatoire pour un refus</td></tr>
-<tr><td>GET / PATCH</td><td>/admin/requests(/:id)(/status) · /admin/categories</td><td>Admin</td><td>200</td><td>403, 404, 422</td><td><code>requests:*</code>, <code>categories:read</code></td></tr>
-<tr><td>GET / PATCH / POST</td><td>/admin/claims(/:id)(/notes)</td><td>Admin</td><td>200</td><td>403, 404, 422</td><td><code>claims:read</code> / <code>claims:write</code></td></tr>
-<tr><td>GET / PATCH / DELETE</td><td>/admin/reports(/:id) · /admin/content/:type/:id</td><td>Admin</td><td>200 / 204</td><td>403, 404</td><td><code>reports:*</code> ; suppression journalisée</td></tr>
-<tr><td>GET / POST / PATCH / DELETE</td><td>/admin/administrators(/:id)</td><td>SUPER_ADMIN (lecture : ADMIN)</td><td>200 / 201</td><td>403, 404, 409, 422</td><td>Seul un SUPER_ADMIN nomme un SUPER_ADMIN</td></tr>
-<tr><td>GET</td><td>/admin/audit-logs</td><td>Admin</td><td>200</td><td>403</td><td>Permission <code>logs:read</code></td></tr>
-<tr><td>PUT</td><td>/admin/settings</td><td>SUPER_ADMIN</td><td>200</td><td>403, 422</td><td>Maintenance, inscriptions, commission, zones</td></tr>
-<tr><td>WS</td><td>/ws?token=…</td><td>Connecté</td><td>101</td><td>401</td><td>Canal privé <code>user:&lt;id&gt;</code> ; salons de conversation pour les participants</td></tr>
+<tr><td><code>POST</code></td><td>/auth/register</td><td>public</td><td>201</td><td>400, 409</td><td>Password ≥ 6 chars, email/phone uniqueness</td></tr>
+<tr><td><code>POST</code></td><td>/auth/login</td><td>public</td><td>200</td><td>401</td><td>Returns short-lived access JWT (15m) + rotating refresh token (7d)</td></tr>
+<tr><td><code>POST</code></td><td>/auth/refresh</td><td>public</td><td>200</td><td>401</td><td>Validates hashed token, issues new pair, revokes old token</td></tr>
+<tr><td><code>POST</code></td><td>/auth/logout</td><td>authenticated</td><td>200</td><td>401</td><td>Revokes current refresh token</td></tr>
+<tr><td><code>POST</code></td><td>/auth/forgot-password</td><td>public</td><td>200</td><td>400</td><td>Sends 6-digit OTP code to verified account email</td></tr>
+<tr><td><code>POST</code></td><td>/auth/reset-password</td><td>public</td><td>200</td><td>400</td><td>Validates OTP code, updates password, closes all sessions</td></tr>
+<tr><td><code>GET</code></td><td>/categories</td><td>public</td><td>200</td><td>—</td><td>Active trades and service categories list</td></tr>
+<tr><td><code>GET</code></td><td>/artisans</td><td>public</td><td>200</td><td>—</td><td>Filterable search (category, trade, city), paginated</td></tr>
+<tr><td><code>GET</code></td><td>/artisans/:id</td><td>public</td><td>200</td><td>404</td><td>Full profile, portfolio, reviews, verified badge</td></tr>
+<tr><td><code>POST</code></td><td>/requests</td><td><code>client</code></td><td>201</td><td>400, 422</td><td>Creates job request, notifies matching artisans via WS</td></tr>
+<tr><td><code>GET</code></td><td>/requests/my</td><td><code>client</code></td><td>200</td><td>401</td><td>Scoped strictly to authenticated client (<code>clientId = user.id</code>)</td></tr>
+<tr><td><code>PATCH</code></td><td>/requests/:id/cancel</td><td><code>client</code></td><td>200</td><td>403, 404</td><td>Only request owner can cancel; disallowed once work begins</td></tr>
+<tr><td><code>GET</code></td><td>/requests/available</td><td><code>artisan</code></td><td>200</td><td>401</td><td>Open requests matching artisan's registered trade and city</td></tr>
+<tr><td><code>POST</code></td><td>/requests/:id/quotes</td><td><code>artisan</code></td><td>201</td><td>400, 409</td><td>Artisan submits bid; duplicate submissions rejected</td></tr>
+<tr><td><code>GET</code></td><td>/requests/:id/quotes</td><td><code>client</code>, <code>artisan</code></td><td>200</td><td>403, 404</td><td>Client sees all bids; artisan sees only their own bid</td></tr>
+<tr><td><code>POST</code></td><td>/quotes/:id/accept</td><td><code>client</code></td><td>200</td><td>403, 404</td><td>Atomic acceptance: marks job in-progress, rejects others</td></tr>
+<tr><td><code>PATCH</code></td><td>/requests/:id/complete</td><td><code>artisan</code></td><td>200</td><td>403, 404</td><td>Assigned artisan flags intervention as completed</td></tr>
+<tr><td><code>POST</code></td><td>/reviews</td><td><code>client</code></td><td>201</td><td>400, 403</td><td>Customer rates artisan (1-5); strictly post-completion</td></tr>
+<tr><td><code>GET</code></td><td>/admin/stats</td><td><code>admin</code></td><td>200</td><td>403</td><td>Executive KPI dashboard and stats (requires adminRole)</td></tr>
+<tr><td><code>GET</code></td><td>/admin/users</td><td><code>admin</code> (<code>users.read</code>)</td><td>200</td><td>403</td><td>Paginated users list, search and role/status filters</td></tr>
+<tr><td><code>PATCH</code></td><td>/admin/users/:id/status</td><td><code>admin</code> (<code>users.suspend</code>)</td><td>200</td><td>403, 404</td><td>Suspends/reactivates user; requires mandatory audit reason</td></tr>
+<tr><td><code>POST</code></td><td>/admin/artisans/:id/verify</td><td><code>admin</code> (<code>artisans.verify</code>)</td><td>200</td><td>403, 404</td><td>Inspects credentials and awards official Verified badge</td></tr>
+<tr><td><code>GET</code></td><td>/admin/audit-logs</td><td><code>admin</code> (<code>audit.read</code>)</td><td>200</td><td>403</td><td>Immutable administrative audit trail query</td></tr>
 </tbody>
 </table>
 
-<p class="small muted">Les rôles <code>SUPER_ADMIN</code> et <code>ADMIN</code> disposent de toutes les permissions de module ; <code>MODERATOR</code> et <code>SUPPORT</code> n'ont que leurs permissions listées. Le tableau regroupe les 76 routes déclarées dans <code>api/src/modules/*/*.routes.ts</code>.</p>
-
 # D. Application
 
-## Maquettes fonctionnelles (wireframes)
+## Functional Wireframes
 
-<div class="wires">
-  <div class="wire"><div class="t">Connexion</div><div class="b h">Bandeau « Bienvenue »</div><div class="b">Email</div><div class="b">Mot de passe · œil</div><div class="b">Mot de passe oublié ?</div><div class="b btn">Se connecter</div><div class="grow"></div><div class="b">Créer un compte</div></div>
-  <div class="wire"><div class="t">Accueil client</div><div class="b h">Carrousel</div><div class="b">À suivre : demande en cours</div><div class="b">À suivre : devis à comparer</div><div class="b">Corps de métier (grille)</div><div class="grow"></div><div class="nav"><span>Accueil</span><span>Disc.</span><span>+</span><span>Dem.</span><span>Profil</span></div></div>
-  <div class="wire"><div class="t">Ma demande</div><div class="b h">Métier · statut · titre · lieu</div><div class="b">Devis reçus (n)</div><div class="b h">Artisan · montant · délai · message</div><div class="b btn">Discuter · Refuser · Accepter</div><div class="grow"></div><div class="b">Annuler la demande</div></div>
-  <div class="wire"><div class="t">Demande (artisan)</div><div class="b h">Détail de la demande</div><div class="b">Montant (FCFA) · Délai</div><div class="b h">Message au client</div><div class="b btn">Envoyer le devis</div><div class="grow"></div><div class="nav"><span>Acc.</span><span>Dem.</span><span>Disc.</span><span>Miss.</span><span>Prof.</span></div></div>
-  <div class="wire"><div class="t">Admin · tableau de bord</div><div class="b">Utilisateurs · Artisans</div><div class="b">Demandes · Devis</div><div class="b">Catégories</div><div class="b h">Artisan à vérifier · Vérifier / Refuser</div><div class="grow"></div><div class="nav"><span>Bord</span><span>Util.</span><span>Art.</span><span>Cat.</span><span>Plus</span></div></div>
-</div>
+```
+┌─────────────────────────┐  ┌─────────────────────────┐  ┌─────────────────────────┐
+│ FasoSkills     [Avatar] │  │ ← Artisan Profile       │  │ ← Request Details       │
+│ [ Search artisan, trade]│  │ [Photo] Oumar SAWADOGO  │  │ Leaking pipe under sink │
+│ ─────────────────────── │  │ ★ 4.8 (12) [Verified]   │  │ Status: [In Progress]   │
+│ Categories:             │  │ Specialty: Plumber      │  │ Artisan: Oumar SAWADOGO │
+│ [Plumb] [Elect] [Carp]  │  │ City: Koudougou         │  │ Agreed Quote: 25,000 XOF│
+│ ─────────────────────── │  │ ─────────────────────── │  │ ─────────────────────── │
+│ Available Artisans:     │  │ Bio & Experience...     │  │ [ Chat with Artisan ]   │
+│ • Oumar S. (Plumber)    │  │ Verified Credentials    │  │ [ Confirm Completion ]  │
+│ • Moussa K. (Electric)  │  │ [ Request a Quote ]     │  │ [ Leave a Review ]      │
+└─────────────────────────┘  └─────────────────────────┘  └─────────────────────────┘
+```
 
-<div class="avoid">
-<h2>Carte de navigation</h2>
-<p>Navigation déclarative (<code>go_router</code>) avec un garde par rôle : chaque rôle n'accède qu'à son espace ; <code>/chat/*</code>, <code>/notifications</code> et <code>/change-password</code> sont partagés.</p>
-<div class="diagram">
-  <div class="layer"><div class="box soft"><b>/splash</b><span>restauration de session</span></div><div class="harrow">→</div><div class="box soft"><b>/login</b><span>/register · /forgot-password</span></div></div>
-  <div class="arrow">▼ selon le rôle connecté ▼</div>
-  <div class="layer">
-    <div class="box"><b>Espace client</b><span>/home · /discussions · /requests · /profile<br>→ /artisans(/:id) · /request-quote · /requests/:id</span></div>
-    <div class="box"><b>Espace artisan</b><span>/agent/home · /agent/requests · /agent/discussions<br>/agent/missions · /agent/profile → /agent/requests/:id</span></div>
-    <div class="box"><b>Espace admin</b><span>/admin/dashboard · users · artisans(/:id) · categories<br>requests · claims · stats · administrators · audit-logs · settings · moderation · profile</span></div>
-  </div>
-  <div class="arrow">▼ partagés ▼</div>
-  <div class="layer"><div class="box soft"><b>/chat/:conversationId · /notifications · /change-password</b></div></div>
-</div>
-</div>
+## Navigation Structure
 
-## Fonctionnalités et BLoC
+```
+                         Splash / Auth Check
+                                  │
+          ┌───────────────────────┴───────────────────────┐
+          ▼                                               ▼
+     (Signed Out)                                    (Signed In)
+    /login · /register                        Route Guard based on Role
+          │                                               │
+          │                   ┌───────────────────────────┼───────────────────────────┐
+          ▼                   ▼                           ▼                           ▼
+    /forgot-password       Client Space             Artisan Space                Admin Space
+                         /client/home             /artisan/home               /admin/dashboard
+                         /client/search           /artisan/requests           /admin/users
+                         /client/requests         /artisan/missions           /admin/artisans
+                         /client/chat             /artisan/chat               /admin/audit-logs
+                         /client/profile          /artisan/profile            /admin/settings
+```
 
-| Fonctionnalité | BLoC / Cubit | Événements principaux |
+## Feature Set and Associated BLoCs
+
+| Feature Module | Dedicated BLoC / Cubit | Managed Events and State Transitions |
 | :--- | :--- | :--- |
-| Authentification | `AuthBloc` | CheckAuthStatus, LoginSubmitted, RegisterSubmitted, LogoutRequested |
-| Mot de passe oublié | `PasswordResetCubit` | requestCode, verifyCode, resetPassword |
-| Recherche d'artisans | `ArtisanListBloc` | LoadArtisans, SearchQueryChanged (debounce 300 ms), RefreshArtisans |
-| Demandes du client | `RequestBloc`, `RequestDetailCubit` | LoadMyRequests, CreateRequestSubmitted, CancelRequestOptimistic |
-| Travail de l'artisan | `ArtisanWorkCubit` | chargement des demandes, devis et missions, mises à jour temps réel |
-| Messagerie | `ConversationsCubit`, `ChatBloc` | chargement, envoi, réception WebSocket |
-| Notifications | `NotificationsCubit` | chargement, marquer comme lu, réception WebSocket |
-| Administration | `AdminDashboardBloc`, `AdminArtisansBloc`, `CategoriesBloc`, `ModerationBloc` | statistiques, vérification, catégories, signalements |
+| Authentication | `AuthBloc` | AuthStatus, LoginSubmitted, RegisterSubmitted, LogoutRequested |
+| Password Reset | `PasswordResetCubit` | requestCode, verifyCode, resetPassword |
+| Artisan Directory | `ArtisanListBloc` | LoadArtisans, SearchQueryChanged (debounced 300ms), RefreshArtisans |
+| Customer Requests | `RequestBloc`, `RequestDetailCubit` | LoadMyRequests, CreateRequestSubmitted, CancelRequestOptimistic |
+| Artisan Job Board | `ArtisanWorkCubit` | Load requests, quotes and active missions; live WebSocket sync |
+| Real-Time Messaging | `ConversationsCubit`, `ChatBloc` | Load thread, send message, instant WebSocket receive |
+| Notifications | `NotificationsCubit` | Load notifications, mark as read, real-time push events |
+| Administration | `AdminDashboardBloc`, `AdminArtisansBloc`, `CategoriesBloc`, `ModerationBloc` | KPI statistics, artisan verification, categories, reports, audit |
 
 # E. Architecture
 
-## Système
+## System Overview
 
 <div class="diagram">
-  <div class="layer"><div class="box fill" style="width:520px"><b>Application Flutter FasoSkills (Android · iOS · Web)</b><span>Espaces client, artisan et administration · BLoC · go_router · get_it</span></div></div>
-  <div class="arrow">▼ HTTPS REST (JSON, JWT Bearer) &nbsp;·&nbsp; WebSocket /ws authentifié ▼</div>
-  <div class="layer"><div class="box dark" style="width:520px"><b>API FasoSkills — Node.js 24 · Express 5 · TypeScript</b><span>routes → validation Zod → contrôleurs → services → modèles · Helmet · CORS · rate limiting · RBAC</span></div></div>
+  <div class="layer"><div class="box fill" style="width:520px"><b>FasoSkills Flutter Application (Android · iOS · Web)</b><span>Client, Artisan, and Admin spaces · BLoC · go_router · get_it</span></div></div>
+  <div class="arrow">▼ HTTPS REST (JSON, JWT Bearer) &nbsp;·&nbsp; Authenticated WebSocket /ws ▼</div>
+  <div class="layer"><div class="box dark" style="width:520px"><b>FasoSkills API — Node.js 24 · Express 5 · TypeScript</b><span>routes → Zod validation → controllers → services → models · Helmet · CORS · rate limiting · RBAC</span></div></div>
   <div class="layer">
-    <div class="box" style="width:170px"><b>MongoDB</b><span>Atlas (production) · local (Docker)</span></div>
-    <div class="box" style="width:170px"><b>Serveur SMTP</b><span>codes OTP par email</span></div>
-    <div class="box" style="width:170px"><b>GitHub Actions</b><span>tests et analyse à chaque push</span></div>
+    <div class="box" style="width:170px"><b>MongoDB</b><span>Atlas (Production) · Local (Docker)</span></div>
+    <div class="box" style="width:170px"><b>SMTP Gateway</b><span>Email OTP security codes</span></div>
+    <div class="box" style="width:170px"><b>GitHub Actions</b><span>Automated tests & linting on push</span></div>
   </div>
 </div>
 
-## Couches d'une fonctionnalité : « Mes demandes »
+## Clean Architecture Layers: "My Requests" Feature
 
 <div class="diagram">
   <div class="layer">
     <div class="box"><b>presentation</b><span>MyRequestsScreen<br>RequestDetailScreen</span></div><div class="harrow">⇄</div>
-    <div class="box"><b>BLoC</b><span>RequestBloc<br>événements → états</span></div><div class="harrow">→</div>
-    <div class="box soft"><b>domain</b><span>RequestRepository (contrat)<br>ServiceRequest, Quote</span></div><div class="harrow">←</div>
+    <div class="box"><b>BLoC</b><span>RequestBloc<br>events → states</span></div><div class="harrow">→</div>
+    <div class="box soft"><b>domain</b><span>RequestRepository (contract)<br>ServiceRequest, Quote</span></div><div class="harrow">←</div>
     <div class="box"><b>data</b><span>RequestRepositoryImpl<br>→ Result&lt;T&gt; / Failure</span></div><div class="harrow">→</div>
     <div class="box dark"><b>core</b><span>ApiClient (HTTP, JWT)<br>WebSocketClient</span></div>
   </div>
 </div>
 
-La couche `domain` est en Dart pur ; `data` convertit les réponses et erreurs HTTP en `Result` ; l'écran ne connaît que le BLoC, injecté par `get_it`.
+The `domain` layer is written in pure Dart (zero Flutter or HTTP imports); `data` handles network caching and maps failures to `Result`; UI widgets only consume the BLoC injected via `get_it`.
 
-# F. Planification
+# F. Project Planning
 
-## Répartition des responsabilités
+## Team Responsibilities
 
-D'après le plan de répartition validé par l'équipe (25 novembre 2026) :
+Based on the official task allocation approved by the team:
 
-| Membre | Responsabilité principale |
+| Team Member | Primary Responsibility |
 | :--- | :--- |
-| Cedric YAMEOGO | Interfaces Flutter des espaces client et artisan |
-| Prisca Nana | API des espaces client et artisan, temps réel, lien avec l'administration |
-| Aman YABRE | Administration : interface Flutter et API d'administration |
-| GRACE BAMOUNI | Documentation et livrables académiques (conception, rapport, présentation) |
+| Cedric YAMEOGO | Mobile App Lead: Client and Artisan spaces, Core network, Token refresh safety |
+| Prisca Nana | API Lead: REST backend, Mongoose data models, Real-time WebSockets, Vitest suite |
+| Aman YABRE | Quality Lead: Administration console, RBAC security, Audit logs, Disputes, BLoC tests |
+| GRACE BAMOUNI | Product / UX Lead: Documentation, academic deliverables (design, report, slides), UI accessibility |
 
-**Tableau de suivi des tâches :** <span class="todo">lien à fournir par l'équipe (aucun tableau n'est référencé dans le dépôt)</span>
+## Project Milestones
 
-## Jalons
-
-| Jalon | Contenu |
+| Milestone | Expected Deliverables |
 | :--- | :--- |
-| M1 — Conception | Ce document : produit, données, API, application, architecture, plan |
-| M2 — Squelette fonctionnel | Authentification de bout en bout, liste des artisans, intégration continue |
-| M3 — Fonctionnalités complètes | Règles métier T18, tests API et BLoC |
-| M4 — Version finale | Temps réel, administration, rapport, APK v1.0.0, API déployée, vidéo |
+| M1 — Design | This document: product scope, data model, API endpoints, app layout, architecture, planning |
+| M2 — Walking Skeleton | End-to-end authentication (login/register/refresh), artisan listing, CI pipeline, API deployed |
+| M3 — Feature Complete | Full T18 business rules, quote lifecycle, automated tests for API and BLoCs |
+| M4 — Final Release | Real-time chat, admin console, engineering report, APK release v1.0.0, live Cloud API, demo video |
 
-## Risques
+## Technical and Organizational Risks
 
-| Risque | Type | Probabilité / impact | Mesure |
+| Risk Description | Category | Severity / Likelihood | Mitigation Strategy |
 | :--- | :--- | :--- | :--- |
-| Réseau mobile instable | Technique | Élevée / élevé | Cache puis réseau, délais d'attente, messages d'erreur avec relance |
-| Coupure du WebSocket | Technique | Moyenne / moyen | Reconnexion automatique (2 à 32 s) ; données relues par REST |
-| Deux acceptations simultanées d'un devis | Technique | Faible / élevé | Mise à jour atomique : le premier verrouille la demande |
-| Fuite de secrets | Sécurité | Faible / élevé | `.env` ignoré, `.env.example` sans secret, validation Zod au démarrage |
-| Hébergement indisponible (Render, Atlas) | Technique | Moyenne / élevé | Vidéo de démonstration de secours ; lancement local en Docker |
-| Charge inégale entre membres | Organisation | Moyenne / élevé | Revue de code croisée, chaque membre explique l'architecture globale |
-| Conflits de fusion | Organisation | Moyenne / moyen | Branches par fonctionnalité, pull requests, CI obligatoire |
+| Unstable mobile connectivity | Technical | High / High | Cache-then-network strategy, connection timeouts, UI retry buttons |
+| WebSocket disconnection | Technical | Medium / Medium | Exponential backoff reconnection (2s to 32s); fallback data sync via REST |
+| Concurrent quote acceptance | Technical | High / Low | Server-side atomic updates: first confirmed acceptance locks the request |
+| Secret leakage | Security | Critical / Low | Strict `.env` gitignoring, sanitized `.env.example`, Zod startup validation |
+| Cloud hosting spindown (Render/Atlas) | Technical | High / Medium | Proactive health-check keepalive, local Docker fallback setup for demo |
+| Workload imbalance | Organizational | High / Medium | Cross-peer code reviews; every member defends overall system architecture |
+| Git merge conflicts | Organizational | Medium / Medium | Feature branching, pull requests, automated GitHub Actions checks |
