@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, height=720">
+  <title>FasoSkills Motion Design Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #1e293b 0%, #0f172a 50%, #020617 100%);
+      color: #fff;
+      position: relative;
+    }
+
+    /* Ambient animated neon glows */
+    .glow-cyan {
+      position: absolute;
+      width: 550px;
+      height: 550px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.22) 0%, rgba(14, 165, 233, 0) 70%);
+      top: -120px;
+      left: -120px;
+      border-radius: 50%;
+      filter: blur(50px);
+      animation: pulseGlow 6s infinite alternate ease-in-out;
+    }
+    .glow-violet {
+      position: absolute;
+      width: 650px;
+      height: 650px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, rgba(99, 102, 241, 0) 70%);
+      bottom: -180px;
+      right: -120px;
+      border-radius: 50%;
+      filter: blur(60px);
+      animation: pulseGlow 7s infinite alternate-reverse ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0% { transform: scale(0.95) translate(0, 0); opacity: 0.8; }
+      100% { transform: scale(1.1) translate(20px, -20px); opacity: 1; }
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 45px;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
+    }
+    .brand-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #ffffff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .project-tag {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .progress-bar-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.1s linear;
+    }
+
+    /* Main Stage */
+    .stage {
+      position: absolute;
+      top: 64px;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 60px 25px 60px;
+    }
+
+    /* Left Info Panel */
+    .info-pane {
+      width: 530px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 10;
+    }
+    .act-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .act-tag {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #64748b;
+    }
+    .module-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      width: fit-content;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .badge-client { background: rgba(14, 165, 233, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .badge-artisan { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .badge-admin { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.4); }
+    .badge-auth { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+
+    .slide-title {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #f8fafc;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    }
+    .slide-desc {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+    .timeline-thumbs {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .thumb-slot {
+      width: 44px;
+      height: 70px;
+      border-radius: 6px;
+      border: 2px solid rgba(255,255,255,0.15);
+      overflow: hidden;
+      opacity: 0.4;
+      transform: scale(0.9);
+      transition: all 0.3s ease;
+      background: #000;
+    }
+    .thumb-slot.active {
+      opacity: 1;
+      transform: scale(1.08);
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+    .thumb-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    /* Right Showcase Stage (Isometric Phone Mockups) */
+    .mockup-pane {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      position: relative;
+    }
+
+    .phone-container {
+      position: relative;
+      width: 310px;
+      height: 600px;
+      perspective: 1200px;
+    }
+
+    /* Primary Phone Mockup */
+    .phone-frame {
+      width: 290px;
+      height: 590px;
+      background: #000;
+      border-radius: 44px;
+      border: 9px solid #1e293b;
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(56, 189, 248, 0.22);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: rotateY(-8deg) rotateX(4deg);
+    }
+    .phone-frame:hover {
+      transform: rotateY(0deg) rotateX(0deg);
+    }
+    .notch {
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 82px;
+      height: 19px;
+      background: #000;
+      border-radius: 12px;
+      z-index: 30;
+    }
+    .screen-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .screen-img.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Floating Sub-card showing the previous/context screen */
+    .floating-card {
+      position: absolute;
+      right: -80px;
+      bottom: 40px;
+      width: 180px;
+      height: 360px;
+      background: #000;
+      border-radius: 28px;
+      border: 6px solid #334155;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      transform: rotateY(-18deg) rotateX(10deg) scale(0.85);
+      opacity: 0.75;
+      z-index: 5;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .floating-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    /* Overlays (Intro / Outro) */
+    .overlay-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .overlay-card.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .overlay-logo {
+      width: 86px;
+      height: 86px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #0284c7, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      font-weight: 900;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 35px rgba(2, 132, 199, 0.55);
+      animation: logoBounce 2s infinite ease-in-out;
+    }
+    @keyframes logoBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .overlay-title {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #f8fafc, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .overlay-sub {
+      font-size: 20px;
+      color: #38bdf8;
+      font-weight: 600;
+      margin-bottom: 28px;
+    }
+    .tech-badges {
+      display: flex;
+      gap: 14px;
+    }
+    .tech-pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 7px 16px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-cyan"></div>
+  <div class="glow-violet"></div>
+
+  <!-- Header -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">F</div>
+      <div class="brand-name">FasoSkills</div>
+    </div>
+    <div class="project-tag">
+      <div class="live-dot"></div>
+      <span>T18 • HomeService Platform</span>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- Main Stage -->
+  <div class="stage">
+    <!-- Left Info Pane -->
+    <div class="info-pane">
+      <div class="act-indicator">
+        <span class="act-tag" id="actTag">ACTE 1 / 6</span>
+        <div class="module-badge badge-auth" id="moduleBadge">Authentification</div>
+      </div>
+      <h1 class="slide-title" id="slideTitle">Introduction & Authentification Sécurisée</h1>
+      <p class="slide-desc" id="slideDesc">Accès rapide par e-mail et mot de passe avec validation JWT sécurisée et gestion des rôles.</p>
+      
+      <!-- Thumbs of screens in this act -->
+      <div class="timeline-thumbs" id="thumbsRow"></div>
+    </div>
+
+    <!-- Right Mockup Stage -->
+    <div class="mockup-pane">
+      <div class="phone-container">
+        <!-- Floating secondary card for depth -->
+        <div class="floating-card" id="floatingCard">
+          <img id="floatingImg" src="" alt="FasoSkills preview">
+        </div>
+        <!-- Main Smartphone Frame -->
+        <div class="phone-frame" id="phoneFrame">
+          <div class="notch"></div>
+          <img class="screen-img active" id="mainImg" src="" alt="FasoSkills Screen">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Intro Screen Overlay -->
+  <div class="overlay-card show" id="introOverlay">
+    <div class="overlay-logo">F</div>
+    <h1 class="overlay-title">FasoSkills Platform</h1>
+    <div class="overlay-sub">Démonstration Motion Design Officielle • Sujet T18</div>
+    <div class="tech-badges">
+      <span class="tech-pill">Flutter Cross-Platform</span>
+      <span class="tech-pill">Node.js Express 5</span>
+      <span class="tech-pill">Socket.IO Real-Time</span>
+      <span class="tech-pill">MongoDB Atlas</span>
+    </div>
+  </div>
+
+  <!-- Outro Screen Overlay -->
+  <div class="overlay-card" id="outroOverlay">
+    <div class="overlay-logo">✓</div>
+    <h1 class="overlay-title">FasoSkills Validé</h1>
+    <div class="overlay-sub">Architecture Robuste & Couverture de Tests 100% OK</div>
+    <div class="tech-badges">
+      <span class="tech-pill">74 Tests Flutter</span>
+      <span class="tech-pill">71 Tests Backend</span>
+      <span class="tech-pill">Audit & RBAC Certifiés</span>
+    </div>
+  </div>
+
+  <script>
+    // Timeline configuration loaded dynamically
+    const acts = [
+      {
+        id: "act1_intro",
+        title: "Introduction & Authentification Sécurisée",
+        badge: "Authentification & Sécurité",
+        badgeClass: "badge-auth",
+        desc: "Accès par identifiants JWT, réinitialisation par code OTP par e-mail SMTP et sélecteur de comptes de test préconfiguré.",
+        screens: ["01_connexion.png", "02_inscription_client.png", "03_inscription_artisan.png", "04_mdp_oublie_email.png", "05_mdp_oublie_code.png", "06_email_code_otp_mailpit.png"],
+        duration: 20.69
+      },
+      {
+        id: "act2_client_discovery",
+        title: "Espace Client : Recherche & Publication",
+        badge: "Espace Client",
+        badgeClass: "badge-client",
+        desc: "Tableau de bord ergonomique, moteur de recherche d'artisans multicritère et publication instantanée de projet de dépannage.",
+        screens: ["07_client_accueil.png", "08_client_recherche_artisans.png", "09_client_profil_artisan.png", "10_client_nouvelle_demande.png", "11_client_demande_publiee.png", "12_client_mes_demandes.png"],
+        duration: 16.45
+      },
+      {
+        id: "act3_artisan_quote",
+        title: "Espace Artisan : Devis en Temps Réel",
+        badge: "Espace Artisan & WebSocket",
+        badgeClass: "badge-artisan",
+        desc: "Consultation des offres locales par l'artisan, chiffrage d'un devis et réception instantanée côté client via Socket.IO.",
+        screens: ["22_artisan_accueil.png", "23_artisan_demandes.png", "24_artisan_formulaire_devis.png", "25_artisan_devis_envoye.png", "13_client_devis_recus_temps_reel.png", "14_client_confirmation_acceptation.png"],
+        duration: 15.92
+      },
+      {
+        id: "act4_execution_chat",
+        title: "Mission Active & Messagerie Instantanée",
+        badge: "Messagerie Instantanée",
+        badgeClass: "badge-client",
+        desc: "Canal de communication direct en temps réel, échange d'instructions et suivi opérationnel du chantier sans intermédiaire.",
+        screens: ["15_client_mission_en_cours.png", "16_client_discussions.png", "17_client_messagerie.png", "26_artisan_discussions.png", "27_artisan_messagerie.png", "28_artisan_missions.png"],
+        duration: 12.76
+      },
+      {
+        id: "act5_completion_reviews",
+        title: "Fin de Chantier & Évaluations Certifiées",
+        badge: "Évaluations & Confiance",
+        badgeClass: "badge-artisan",
+        desc: "Clôture de la mission, notation étoilée et avis certifié venant enrichir immédiatement la réputation publique de l'artisan.",
+        screens: ["18_client_avis.png", "19_client_avis_publie.png", "20_client_notifications.png", "21_client_profil.png", "29_artisan_profil.png"],
+        duration: 14.93
+      },
+      {
+        id: "act6_admin_governance",
+        title: "Cockpit Admin, Traçabilité & Sécurité RBAC",
+        badge: "Administration & Audit",
+        badgeClass: "badge-admin",
+        desc: "Supervision globale, vérification et badgeage des artisans, audit infalsifiable et contrôle d'accès strict avec refus 403.",
+        screens: ["30_admin_tableau_de_bord.png", "31_admin_menu_plus.png", "32_admin_utilisateurs.png", "33_admin_utilisateur_suspendu.png", "34_admin_artisans.png", "35_admin_verification_artisan.png", "36_admin_badge_attribue.png", "37_admin_categories.png", "38_admin_demandes.png", "39_admin_moderation.png", "40_admin_statistiques.png", "41_admin_administrateurs.png", "42_admin_journal_audit.png", "43_admin_parametres_enregistres.png", "44_admin_rbac_moderatrice_refusee.png"],
+        duration: 17.74
+      }
+    ];
+
+    const actTag = document.getElementById("actTag");
+    const moduleBadge = document.getElementById("moduleBadge");
+    const slideTitle = document.getElementById("slideTitle");
+    const slideDesc = document.getElementById("slideDesc");
+    const thumbsRow = document.getElementById("thumbsRow");
+    const mainImg = document.getElementById("mainImg");
+    const floatingImg = document.getElementById("floatingImg");
+    const progressBar = document.getElementById("progressBar");
+    const introOverlay = document.getElementById("introOverlay");
+    const outroOverlay = document.getElementById("outroOverlay");
+
+    window.animationFinished = false;
+
+    async function startMotionSequence() {
+      // 1. Intro display (3 seconds)
+      introOverlay.classList.add("show");
+      await new Promise(r => setTimeout(r, 2600));
+      introOverlay.classList.remove("show");
+      await new Promise(r => setTimeout(r, 400));
+
+      const totalPlayTime = acts.reduce((acc, a) => acc + a.duration, 0);
+      let elapsedTime = 0;
+
+      // 2. Play each Act
+      for (let actIdx = 0; actIdx < acts.length; actIdx++) {
+        const act = acts[actIdx];
+        actTag.textContent = `ACTE ${actIdx + 1} / ${acts.length}`;
+        moduleBadge.textContent = act.badge;
+        moduleBadge.className = `module-badge ${act.badgeClass}`;
+        slideTitle.textContent = act.title;
+        slideDesc.textContent = act.desc;
+
+        // Render mini-thumbs for this act
+        thumbsRow.innerHTML = act.screens.map((s, idx) => `
+          <div class="thumb-slot ${idx === 0 ? 'active' : ''}" id="thumb-${actIdx}-${idx}">
+            <img src="../screenshots/${s}">
+          </div>
+        `).join('');
+
+        // Distribute screen display time inside the act duration
+        const screenTime = (act.duration * 1000) / act.screens.length;
+
+        for (let sIdx = 0; sIdx < act.screens.length; sIdx++) {
+          const screenFile = act.screens[sIdx];
+          const nextScreen = act.screens[(sIdx + 1) % act.screens.length];
+
+          // Update active thumb
+          document.querySelectorAll('.thumb-slot').forEach(t => t.classList.remove('active'));
+          const currentThumb = document.getElementById(`thumb-${actIdx}-${sIdx}`);
+          if (currentThumb) currentThumb.classList.add('active');
+
+          // Smooth image swap with 3D transition
+          mainImg.classList.remove('active');
+          setTimeout(() => {
+            mainImg.src = `../screenshots/${screenFile}`;
+            floatingImg.src = `../screenshots/${nextScreen}`;
+            mainImg.classList.add('active');
+          }, 120);
+
+          // Update progress
+          const progressPercent = ((elapsedTime + (sIdx * (screenTime / 1000))) / totalPlayTime) * 100;
+          progressBar.style.width = `${Math.min(100, progressPercent)}%`;
+
+          await new Promise(r => setTimeout(r, screenTime));
+        }
+
+        elapsedTime += act.duration;
+      }
+
+      // 3. Outro display (3.5 seconds)
+      outroOverlay.classList.add("show");
+      progressBar.style.width = '100%';
+      await new Promise(r => setTimeout(r, 3500));
+
+      window.animationFinished = true;
+    }
+
+    window.startMotionSequence = startMotionSequence;
+  </script>
+</body>
+</html>

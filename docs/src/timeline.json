@@ -1,0 +1,121 @@
+{
+  "total_duration": 104.99224600000001,
+  "acts": [
+    {
+      "id": "act1_intro",
+      "title": "Introduction & Authentification S\u00e9curis\u00e9e",
+      "badge": "Authentification & S\u00e9curit\u00e9",
+      "badge_class": "badge-auth",
+      "screens": [
+        "01_connexion.png",
+        "02_inscription_client.png",
+        "03_inscription_artisan.png",
+        "04_mdp_oublie_email.png",
+        "05_mdp_oublie_code.png",
+        "06_email_code_otp_mailpit.png"
+      ],
+      "start": 3.0,
+      "voice_start": 3.3,
+      "duration": 20.689615,
+      "end": 23.689615
+    },
+    {
+      "id": "act2_client_discovery",
+      "title": "Espace Client : Recherche & Publication",
+      "badge": "Espace Client",
+      "badge_class": "badge-client",
+      "screens": [
+        "07_client_accueil.png",
+        "08_client_recherche_artisans.png",
+        "09_client_profil_artisan.png",
+        "10_client_nouvelle_demande.png",
+        "11_client_demande_publiee.png",
+        "12_client_mes_demandes.png"
+      ],
+      "start": 23.689615,
+      "voice_start": 23.989615,
+      "duration": 16.451247000000002,
+      "end": 40.140862
+    },
+    {
+      "id": "act3_artisan_quote",
+      "title": "Espace Artisan : Devis en Temps R\u00e9el",
+      "badge": "Espace Artisan & WebSocket",
+      "badge_class": "badge-artisan",
+      "screens": [
+        "22_artisan_accueil.png",
+        "23_artisan_demandes.png",
+        "24_artisan_formulaire_devis.png",
+        "25_artisan_devis_envoye.png",
+        "13_client_devis_recus_temps_reel.png",
+        "14_client_confirmation_acceptation.png"
+      ],
+      "start": 40.140862,
+      "voice_start": 40.440861999999996,
+      "duration": 15.919728,
+      "end": 56.06059
+    },
+    {
+      "id": "act4_execution_chat",
+      "title": "Mission Active & Messagerie Instantan\u00e9e",
+      "badge": "Messagerie Instantan\u00e9e",
+      "badge_class": "badge-client",
+      "screens": [
+        "15_client_mission_en_cours.png",
+        "16_client_discussions.png",
+        "17_client_messagerie.png",
+        "26_artisan_discussions.png",
+        "27_artisan_messagerie.png",
+        "28_artisan_missions.png"
+      ],
+      "start": 56.06059,
+      "voice_start": 56.360589999999995,
+      "duration": 12.760227,
+      "end": 68.820817
+    },
+    {
+      "id": "act5_completion_reviews",
+      "title": "Fin de Chantier & \u00c9valuations Certifi\u00e9es",
+      "badge": "\u00c9valuations & Confiance",
+      "badge_class": "badge-artisan",
+      "screens": [
+        "18_client_avis.png",
+        "19_client_avis_publie.png",
+        "20_client_notifications.png",
+        "21_client_profil.png",
+        "29_artisan_profil.png"
+      ],
+      "start": 68.820817,
+      "voice_start": 69.120817,
+      "duration": 14.930975,
+      "end": 83.75179200000001
+    },
+    {
+      "id": "act6_admin_governance",
+      "title": "Cockpit Admin, Tra\u00e7abilit\u00e9 & S\u00e9curit\u00e9 RBAC",
+      "badge": "Administration & Audit",
+      "badge_class": "badge-admin",
+      "screens": [
+        "30_admin_tableau_de_bord.png",
+        "31_admin_menu_plus.png",
+        "32_admin_utilisateurs.png",
+        "33_admin_utilisateur_suspendu.png",
+        "34_admin_artisans.png",
+        "35_admin_verification_artisan.png",
+        "36_admin_badge_attribue.png",
+        "37_admin_categories.png",
+        "38_admin_demandes.png",
+        "39_admin_moderation.png",
+        "40_admin_statistiques.png",
+        "41_admin_administrateurs.png",
+        "42_admin_journal_audit.png",
+        "43_admin_parametres_enregistres.png",
+        "44_admin_rbac_moderatrice_refusee.png"
+      ],
+      "start": 83.75179200000001,
+      "voice_start": 84.051792,
+      "duration": 17.740454,
+      "end": 101.49224600000001
+    }
+  ]
+}
