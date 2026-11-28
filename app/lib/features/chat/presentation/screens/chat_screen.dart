@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/models/message.dart';
@@ -89,6 +90,111 @@ class _ChatViewState extends State<_ChatView> {
     final canOpenProfile =
         me?.isClient == true && peer?.artisanProfileId != null;
 
+    final chatBody = Column(
+      children: [
+        Expanded(
+          child: BlocConsumer<ChatBloc, ChatState>(
+            listener: (context, state) {
+              if (state is ChatLoaded) {
+                _scrollToBottom();
+                if (state.lastSent != null) {
+                  _conversations.onMessageSent(state.lastSent!);
+                }
+              }
+            },
+            builder: (context, state) {
+              if (state is ChatLoading || state is ChatInitial) {
+                return const LoadingView();
+              }
+              if (state is ChatError) {
+                return ErrorState(
+                  message: state.message,
+                  onRetry: () => context
+                      .read<ChatBloc>()
+                      .add(LoadMessages(widget.conversationId)),
+                );
+              }
+              final loaded = state as ChatLoaded;
+              if (loaded.messages.isEmpty) {
+                return EmptyState(
+                  icon: Icons.waving_hand_rounded,
+                  title: 'Démarrez la discussion',
+                  message: peer == null
+                      ? 'Écrivez votre premier message.'
+                      : 'Écrivez votre premier message à ${peer.fullName}.',
+                );
+              }
+              return ListView.builder(
+                controller: _scroll,
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                itemCount: loaded.messages.length,
+                itemBuilder: (context, i) {
+                  final m = loaded.messages[i];
+                  final previous = i > 0 ? loaded.messages[i - 1] : null;
+                  final showDay = previous == null ||
+                      !_sameDay(previous.createdAt, m.createdAt);
+                  return Column(
+                    children: [
+                      if (showDay) _DayDivider(date: m.createdAt),
+                      _Bubble(
+                        message: m,
+                        mine: m.senderId == myId,
+                        pending: loaded.pendingIds.contains(m.id),
+                        failed: loaded.failedIds.contains(m.id),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        _InputBar(controller: _input, onSend: () => _send(myId)),
+      ],
+    );
+
+    if (me?.isClient == true && isClientDesktop(context)) {
+      return ClientDesktopScaffold(
+        activeSection: ClientNavSection.discussions,
+        title: peer?.fullName ?? 'Discussion',
+        subtitle: peer?.subtitle ?? 'Messagerie en temps réel',
+        showBackButton: true,
+        headerActions: [
+          if (canOpenProfile)
+            OutlinedButton.icon(
+              onPressed: () =>
+                  context.push('/artisans/${peer!.artisanProfileId}'),
+              icon: const Icon(Icons.person_search_rounded, size: 18),
+              label: const Text('Voir le profil'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Palette.primary,
+                side: const BorderSide(color: Palette.border),
+                backgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+        ],
+        body: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 920),
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Palette.border),
+                ),
+                child: chatBody,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Palette.background,
       appBar: AppBar(
@@ -142,68 +248,7 @@ class _ChatViewState extends State<_ChatView> {
             ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: BlocConsumer<ChatBloc, ChatState>(
-              listener: (context, state) {
-                if (state is ChatLoaded) {
-                  _scrollToBottom();
-                  if (state.lastSent != null) {
-                    _conversations.onMessageSent(state.lastSent!);
-                  }
-                }
-              },
-              builder: (context, state) {
-                if (state is ChatLoading || state is ChatInitial) {
-                  return const LoadingView();
-                }
-                if (state is ChatError) {
-                  return ErrorState(
-                    message: state.message,
-                    onRetry: () => context
-                        .read<ChatBloc>()
-                        .add(LoadMessages(widget.conversationId)),
-                  );
-                }
-                final loaded = state as ChatLoaded;
-                if (loaded.messages.isEmpty) {
-                  return EmptyState(
-                    icon: Icons.waving_hand_rounded,
-                    title: 'Démarrez la discussion',
-                    message: peer == null
-                        ? 'Écrivez votre premier message.'
-                        : 'Écrivez votre premier message à ${peer.fullName}.',
-                  );
-                }
-                return ListView.builder(
-                  controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                  itemCount: loaded.messages.length,
-                  itemBuilder: (context, i) {
-                    final m = loaded.messages[i];
-                    final previous = i > 0 ? loaded.messages[i - 1] : null;
-                    final showDay = previous == null ||
-                        !_sameDay(previous.createdAt, m.createdAt);
-                    return Column(
-                      children: [
-                        if (showDay) _DayDivider(date: m.createdAt),
-                        _Bubble(
-                          message: m,
-                          mine: m.senderId == myId,
-                          pending: loaded.pendingIds.contains(m.id),
-                          failed: loaded.failedIds.contains(m.id),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-          _InputBar(controller: _input, onSend: () => _send(myId)),
-        ],
-      ),
+      body: chatBody,
     );
   }
 

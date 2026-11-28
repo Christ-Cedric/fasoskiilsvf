@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/models/message.dart';
@@ -37,10 +38,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     final auth = context.watch<AuthBloc>().state;
     final me = auth is Authenticated ? auth.user : null;
     final isArtisan = me?.isArtisan ?? false;
+    final desktopClient = !isArtisan && isClientDesktop(context);
 
     return Scaffold(
       backgroundColor: Palette.background,
-      appBar: pageAppBar(context, 'Discussions'),
+      appBar: desktopClient ? null : pageAppBar(context, 'Discussions'),
       body: BlocBuilder<ConversationsCubit, ConversationsState>(
         builder: (context, state) {
           if (state.status == ConversationsStatus.loading &&
@@ -73,6 +75,63 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 (peer?.subtitle.toLowerCase().contains(query) ?? false) ||
                 c.lastMessage.toLowerCase().contains(query);
           }).toList();
+
+          if (desktopClient) {
+            return RefreshIndicator(
+              onRefresh: () =>
+                  context.read<ConversationsCubit>().load(silent: true),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(28),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 920),
+                    child: AppCard(
+                      padding: const EdgeInsets.all(22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextField(
+                            controller: _search,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              hintText: 'Rechercher un artisan...',
+                              prefixIcon: const Icon(Icons.search_rounded,
+                                  color: Palette.muted),
+                              filled: true,
+                              fillColor: Palette.background,
+                              contentPadding:
+                                  const EdgeInsets.symmetric(vertical: 14),
+                              border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide:
+                                      const BorderSide(color: Palette.border)),
+                              enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide:
+                                      const BorderSide(color: Palette.border)),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          if (list.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 40),
+                              child: Center(
+                                  child: Text('Aucun résultat',
+                                      style: TextStyle(color: Palette.muted))),
+                            ),
+                          for (var i = 0; i < list.length; i++) ...[
+                            _ConversationTile(
+                                conversation: list[i], myId: me?.id ?? ''),
+                            if (i < list.length - 1) const SizedBox(height: 10),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
 
           return RefreshIndicator(
             onRefresh: () =>

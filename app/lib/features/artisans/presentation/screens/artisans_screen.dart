@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../domain/models/artisan.dart';
 import '../../domain/repositories/artisan_repository.dart';
@@ -62,7 +63,7 @@ class _ArtisansViewState extends State<_ArtisansView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final mobileScaffold = Scaffold(
       backgroundColor: Palette.background,
       appBar: pageAppBar(context, 'Trouver un artisan'),
       body: Column(
@@ -152,6 +153,161 @@ class _ArtisansViewState extends State<_ArtisansView> {
                       }
                       return ArtisanCard(
                           artisan: artisans[i - (state.isFromCache ? 1 : 0)]);
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return ClientDesktopPage(
+      activeSection: ClientNavSection.explore,
+      title: 'Explorer les artisans',
+      subtitle: 'Recherchez un artisan qualifié par nom, métier ou catégorie',
+      mobileChild: mobileScaffold,
+      desktopBody: _buildDesktopBody(context),
+    );
+  }
+
+  Widget _buildDesktopBody(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppCard(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _search,
+                        onChanged: (_) => _reload(),
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          hintText:
+                              'Rechercher par nom ou métier (plombier, électricien...)',
+                          prefixIcon: const Icon(Icons.search_rounded,
+                              color: Palette.muted),
+                          suffixIcon: _search.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  icon: const Icon(Icons.close_rounded),
+                                  onPressed: () {
+                                    _search.clear();
+                                    _reload();
+                                  },
+                                ),
+                          filled: true,
+                          fillColor: Palette.background,
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 14),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide:
+                                  const BorderSide(color: Palette.border)),
+                          enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide:
+                                  const BorderSide(color: Palette.border)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    FilledButton.icon(
+                      onPressed: () => context.push('/request-quote',
+                          extra: {'categoryId': _categoryId}),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Nouvelle demande'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Palette.primary,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 16),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _chip('Tous', null, Icons.apps_rounded),
+                    for (final c in _categories)
+                      _chip(c.name, c.id, categoryIcon(c.icon)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Expanded(
+            child: BlocBuilder<ArtisanListBloc, ArtisanListState>(
+              builder: (context, state) {
+                if (state is ArtisanListLoading ||
+                    state is ArtisanListInitial) {
+                  return const LoadingView();
+                }
+                if (state is ArtisanListError) {
+                  return ErrorState(message: state.message, onRetry: _reload);
+                }
+                if (state is ArtisanListEmpty) {
+                  return EmptyState(
+                    icon: Icons.person_search_rounded,
+                    title: 'Aucun artisan',
+                    message:
+                        '${state.message}.\nPubliez une demande : les artisans du métier vous enverront leurs devis.',
+                    actionLabel: 'Publier une demande',
+                    onAction: () => context.push('/request-quote',
+                        extra: {'categoryId': _categoryId}),
+                  );
+                }
+                final loaded = state as ArtisanListLoaded;
+                final artisans = loaded.artisans;
+                return RefreshIndicator(
+                  onRefresh: () async => _reload(),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cols = constraints.maxWidth >= 1060 ? 3 : 2;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (loaded.isFromCache)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 12),
+                              child: Row(children: [
+                                Icon(Icons.cloud_off_rounded,
+                                    size: 14, color: Palette.warning),
+                                SizedBox(width: 6),
+                                Text('Données hors-ligne, mise à jour...',
+                                    style: TextStyle(
+                                        fontSize: 12, color: Palette.warning)),
+                              ]),
+                            ),
+                          Expanded(
+                            child: GridView.builder(
+                              itemCount: artisans.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: cols,
+                                crossAxisSpacing: 16,
+                                mainAxisSpacing: 16,
+                                mainAxisExtent: 112,
+                              ),
+                              itemBuilder: (context, i) =>
+                                  ArtisanCard(artisan: artisans[i]),
+                            ),
+                          ),
+                        ],
+                      );
                     },
                   ),
                 );

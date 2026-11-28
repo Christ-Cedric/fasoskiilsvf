@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/models/app_notification.dart';
@@ -40,6 +41,94 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final auth = context.watch<AuthBloc>().state;
     final isArtisan = auth is Authenticated && auth.user.isArtisan;
 
+    final body = BlocBuilder<NotificationsCubit, NotificationsState>(
+      builder: (context, state) {
+        if (state.loading && state.items.isEmpty) return const LoadingView();
+        if (state.error != null && state.items.isEmpty) {
+          return ErrorState(
+              message: state.error!,
+              onRetry: () => context.read<NotificationsCubit>().load());
+        }
+        if (state.items.isEmpty) {
+          return EmptyState(
+            icon: Icons.notifications_none_rounded,
+            title: 'Tout est calme',
+            message: isArtisan
+                ? 'Vous serez prévenu des nouvelles demandes de votre métier et des réponses à vos devis.'
+                : 'Vous serez prévenu dès qu’un artisan vous envoie un devis ou un message.',
+          );
+        }
+        final desktopClient = !isArtisan && isClientDesktop(context);
+        if (desktopClient) {
+          return RefreshIndicator(
+            onRefresh: () => context.read<NotificationsCubit>().load(),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(28),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 880),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < state.items.length; i++) ...[
+                        _NotificationTile(
+                          notification: state.items[i],
+                          onTap: () => _open(state.items[i], isArtisan),
+                        ),
+                        if (i < state.items.length - 1)
+                          const SizedBox(height: 10),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        return RefreshIndicator(
+          onRefresh: () => context.read<NotificationsCubit>().load(),
+          child: ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: state.items.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, i) => _NotificationTile(
+              notification: state.items[i],
+              onTap: () => _open(state.items[i], isArtisan),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (!isArtisan && isClientDesktop(context)) {
+      return ClientDesktopScaffold(
+        activeSection: ClientNavSection.notifications,
+        title: 'Notifications',
+        subtitle: 'Alertes sur vos demandes, devis et messages',
+        showBackButton: true,
+        headerActions: [
+          BlocBuilder<NotificationsCubit, NotificationsState>(
+            builder: (context, state) => state.unreadCount > 0
+                ? OutlinedButton.icon(
+                    onPressed: () =>
+                        context.read<NotificationsCubit>().markAllRead(),
+                    icon: const Icon(Icons.done_all_rounded, size: 18),
+                    label: const Text('Tout lire'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Palette.primary,
+                      side: const BorderSide(color: Palette.border),
+                      backgroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+        body: body,
+      );
+    }
+
     return Scaffold(
       backgroundColor: Palette.background,
       appBar: pageAppBar(context, 'Notifications', actions: [
@@ -54,37 +143,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               : const SizedBox.shrink(),
         ),
       ]),
-      body: BlocBuilder<NotificationsCubit, NotificationsState>(
-        builder: (context, state) {
-          if (state.loading && state.items.isEmpty) return const LoadingView();
-          if (state.error != null && state.items.isEmpty) {
-            return ErrorState(
-                message: state.error!,
-                onRetry: () => context.read<NotificationsCubit>().load());
-          }
-          if (state.items.isEmpty) {
-            return EmptyState(
-              icon: Icons.notifications_none_rounded,
-              title: 'Tout est calme',
-              message: isArtisan
-                  ? 'Vous serez prévenu des nouvelles demandes de votre métier et des réponses à vos devis.'
-                  : 'Vous serez prévenu dès qu’un artisan vous envoie un devis ou un message.',
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () => context.read<NotificationsCubit>().load(),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: state.items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (context, i) => _NotificationTile(
-                notification: state.items[i],
-                onTap: () => _open(state.items[i], isArtisan),
-              ),
-            ),
-          );
-        },
-      ),
+      body: body,
     );
   }
 }

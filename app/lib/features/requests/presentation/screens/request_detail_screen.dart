@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/network/ws_client.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../chat/presentation/bloc/conversations_cubit.dart';
 import '../../domain/models/quote.dart';
@@ -67,6 +68,63 @@ class _RequestDetailView extends StatelessWidget {
       },
       builder: (context, state) {
         final request = state.request;
+        final desktopClient = !asArtisan && isClientDesktop(context);
+        if (desktopClient) {
+          return ClientDesktopScaffold(
+            activeSection: ClientNavSection.requests,
+            title: request?.title ?? 'Détails de la demande',
+            subtitle: request != null
+                ? '${request.categoryName ?? 'Service'} • ${request.city}'
+                : 'Suivi et devis',
+            showBackButton: true,
+            body: state.loading && request == null
+                ? const LoadingView()
+                : request == null
+                    ? ErrorState(
+                        message: state.error ?? 'Demande introuvable',
+                        onRetry: () =>
+                            context.read<RequestDetailCubit>().load())
+                    : Stack(
+                        children: [
+                          RefreshIndicator(
+                            onRefresh: () => context
+                                .read<RequestDetailCubit>()
+                                .load(silent: true),
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(28),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    flex: 5,
+                                    child: _RequestHeader(
+                                        request: request, asArtisan: asArtisan),
+                                  ),
+                                  const SizedBox(width: 24),
+                                  Expanded(
+                                    flex: 7,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: _clientSection(
+                                          context, request, state.quotes),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (state.busy)
+                            const Positioned.fill(
+                              child: ColoredBox(
+                                  color: Color(0x33FFFFFF),
+                                  child: LoadingView()),
+                            ),
+                        ],
+                      ),
+          );
+        }
+
         return Scaffold(
           backgroundColor: Palette.background,
           appBar:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../shared/widgets/account_section.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../notifications/presentation/bloc/notifications_cubit.dart';
 import '../../../requests/presentation/bloc/request_bloc.dart';
@@ -23,6 +24,113 @@ class ProfileScreen extends StatelessWidget {
         b.state is RequestLoaded
             ? (b.state as RequestLoaded).requests
             : const []);
+
+    if (isClientDesktop(context)) {
+      return Scaffold(
+        backgroundColor: Palette.background,
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1020),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(22),
+                          decoration: BoxDecoration(
+                            gradient: Palette.heroGradient,
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          child: Row(
+                            children: [
+                              EditableProfileAvatar(user: user, size: 70),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(user.fullName,
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w800)),
+                                    const SizedBox(height: 3),
+                                    Text(user.email,
+                                        style: const TextStyle(
+                                            color: Color(0xFFBFDBFE),
+                                            fontSize: 13)),
+                                    const SizedBox(height: 10),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.15),
+                                          borderRadius:
+                                              BorderRadius.circular(10)),
+                                      child: const Text('Espace client',
+                                          style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const SectionTitle('Mon activité'),
+                        const SizedBox(height: 8),
+                        AppCard(
+                          padding: EdgeInsets.zero,
+                          child: Column(children: [
+                            _link(
+                                context,
+                                Icons.assignment_outlined,
+                                'Mes demandes',
+                                '${requests.length} demande${requests.length > 1 ? 's' : ''}',
+                                () => context.go('/requests')),
+                            const Divider(height: 1, indent: 52),
+                            _link(
+                                context,
+                                Icons.notifications_none_rounded,
+                                'Notifications',
+                                unread > 0
+                                    ? '$unread non lue${unread > 1 ? 's' : ''}'
+                                    : 'À jour',
+                                () => context.push('/notifications')),
+                            const Divider(height: 1, indent: 52),
+                            _link(
+                                context,
+                                Icons.person_search_outlined,
+                                'Trouver un artisan',
+                                'Rechercher par métier ou par nom',
+                                () => context.push('/artisans')),
+                          ]),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 6,
+                    child: AccountSection(user: user),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: Palette.background,

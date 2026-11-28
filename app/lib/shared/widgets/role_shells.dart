@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/chat/presentation/bloc/conversations_cubit.dart';
+import 'client_desktop_shell.dart';
 import 'floating_dock_nav_bar.dart';
 
 /// Client space: Accueil · Discussions · (+ nouvelle demande) · Demandes · Explorer... kept as tabs
@@ -12,6 +14,41 @@ class ClientShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isClientDesktop(context)) {
+      final auth = context.watch<AuthBloc>().state;
+      final firstName =
+          auth is Authenticated ? auth.user.fullName.split(' ').first : '';
+      final (section, title, subtitle) = switch (shell.currentIndex) {
+        1 => (
+            ClientNavSection.discussions,
+            'Discussions',
+            'Vos échanges avec les artisans'
+          ),
+        2 => (
+            ClientNavSection.requests,
+            'Mes demandes',
+            'Suivez vos demandes et comparez vos devis'
+          ),
+        3 => (
+            ClientNavSection.profile,
+            'Profil & Paramètres',
+            'Gérez votre compte et votre activité'
+          ),
+        _ => (
+            ClientNavSection.home,
+            firstName.isNotEmpty ? 'Bonjour $firstName' : 'Tableau de bord',
+            null
+          ),
+      };
+
+      return ClientDesktopScaffold(
+        activeSection: section,
+        title: title,
+        subtitle: subtitle,
+        body: shell,
+      );
+    }
+
     final unread =
         context.select<ConversationsCubit, int>((c) => c.state.totalUnread);
     return Scaffold(

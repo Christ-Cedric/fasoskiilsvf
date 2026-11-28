@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../artisans/domain/models/artisan.dart';
 import '../../../artisans/domain/repositories/artisan_repository.dart';
@@ -112,6 +113,166 @@ class _RequestQuoteScreenState extends State<RequestQuoteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (isClientDesktop(context)) {
+      return ClientDesktopScaffold(
+        activeSection: ClientNavSection.requests,
+        title: 'Nouvelle demande',
+        subtitle: 'Décrivez votre besoin en 1 minute pour recevoir des devis',
+        showBackButton: true,
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 960),
+              child: Form(
+                key: _form,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: AppCard(
+                        padding: const EdgeInsets.all(22),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('1. Type de service',
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: Palette.ink)),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Les artisans de ce métier seront automatiquement prévenus.',
+                              style: TextStyle(
+                                  fontSize: 12.5, color: Palette.muted),
+                            ),
+                            const SizedBox(height: 16),
+                            if (_loadingCategories)
+                              const LinearProgressIndicator(
+                                  color: Palette.primary)
+                            else if (_categories.isEmpty)
+                              TextButton.icon(
+                                onPressed: _loadCategories,
+                                icon: const Icon(Icons.refresh_rounded),
+                                label: const Text(
+                                    'Impossible de charger les services — réessayer'),
+                              )
+                            else
+                              GridView.count(
+                                crossAxisCount: 3,
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                                childAspectRatio: 1.1,
+                                children: [
+                                  for (final c in _categories)
+                                    _CategoryTile(
+                                      category: c,
+                                      selected: _categoryId == c.id,
+                                      onTap: () =>
+                                          setState(() => _categoryId = c.id),
+                                    ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      flex: 6,
+                      child: AppCard(
+                        padding: const EdgeInsets.all(22),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text('2. Détails de la demande',
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: Palette.ink)),
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              controller: _title,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: _decoration('Titre', 'title',
+                                  hint: 'Ex : Fuite d’eau sous l’évier'),
+                              validator: (v) => (v ?? '').trim().length < 5
+                                  ? 'Au moins 5 caractères'
+                                  : null,
+                            ),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              controller: _description,
+                              maxLines: 4,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: _decoration(
+                                  'Description', 'description',
+                                  hint:
+                                      'Que faut-il faire ? Depuis quand ? Urgence ?'),
+                              validator: (v) => (v ?? '').trim().length < 10
+                                  ? 'Au moins 10 caractères'
+                                  : null,
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextFormField(
+                                    controller: _city,
+                                    decoration: _decoration('Ville', 'city'),
+                                    validator: (v) =>
+                                        (v ?? '').trim().length < 2
+                                            ? 'Ville requise'
+                                            : null,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: TextFormField(
+                                    controller: _address,
+                                    decoration: _decoration(
+                                        'Quartier / adresse (facultatif)',
+                                        'address',
+                                        hint: 'Ex : Ouaga 2000, secteur 15'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 22),
+                            FilledButton.icon(
+                              onPressed: _submitting ? null : _submit,
+                              icon: _submitting
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: Colors.white))
+                                  : const Icon(Icons.send_rounded),
+                              label: const Text('Publier la demande'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Palette.primary,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Palette.background,
       appBar: pageAppBar(context, 'Nouvelle demande'),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../chat/presentation/bloc/conversations_cubit.dart';
 import '../../domain/models/artisan.dart';
@@ -72,7 +73,7 @@ class _ArtisanProfileScreenState extends State<ArtisanProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final artisan = _artisan;
-    return Scaffold(
+    final mobileScaffold = Scaffold(
       backgroundColor: Palette.background,
       appBar: pageAppBar(context, 'Profil artisan'),
       body: _loading
@@ -159,6 +160,155 @@ class _ArtisanProfileScreenState extends State<ArtisanProfileScreen> {
                 ],
               ),
             ),
+    );
+
+    return ClientDesktopPage(
+      activeSection: ClientNavSection.explore,
+      title: artisan?.fullName ?? 'Profil artisan',
+      subtitle: artisan != null
+          ? '${artisan.specialty.isNotEmpty ? artisan.specialty : (artisan.category?.name ?? 'Artisan')} • ${artisan.city}'
+          : 'Détails du profil',
+      mobileChild: mobileScaffold,
+      desktopBody: _loading
+          ? const LoadingView()
+          : artisan == null
+              ? ErrorState(
+                  message: _error ?? 'Artisan introuvable', onRetry: _load)
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(28),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 5,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _header(artisan),
+                              const SizedBox(height: 16),
+                              _stats(artisan),
+                              const SizedBox(height: 16),
+                              AppCard(
+                                padding: const EdgeInsets.all(18),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    const Text(
+                                      'Contacter cet artisan',
+                                      style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                          color: Palette.ink),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    FilledButton.icon(
+                                      onPressed: () => context.push(
+                                          '/request-quote',
+                                          extra: {
+                                            'categoryId': artisan.category?.id
+                                          }),
+                                      icon: const Icon(
+                                          Icons.request_quote_rounded),
+                                      label: const Text('Demander un devis'),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: Palette.primary,
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 15),
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14)),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    OutlinedButton.icon(
+                                      onPressed: _contacting ? null : _contact,
+                                      icon: _contacting
+                                          ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                  strokeWidth: 2))
+                                          : const Icon(
+                                              Icons.chat_bubble_outline_rounded),
+                                      label: const Text('Discuter'),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: Palette.primary,
+                                        side: const BorderSide(
+                                            color: Palette.primary),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 15),
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14)),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 24),
+                        Expanded(
+                          flex: 7,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (artisan.bio.isNotEmpty) ...[
+                                AppCard(
+                                  padding: const EdgeInsets.all(22),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const SectionTitle('À propos'),
+                                      const SizedBox(height: 8),
+                                      Text(artisan.bio,
+                                          style: const TextStyle(
+                                              fontSize: 14.5,
+                                              height: 1.55,
+                                              color: Palette.text)),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                              ],
+                              AppCard(
+                                padding: const EdgeInsets.all(22),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    SectionTitle(
+                                        'Avis clients (${artisan.reviewsCount})'),
+                                    const SizedBox(height: 12),
+                                    if (_reviews.isEmpty)
+                                      const Text(
+                                        'Pas encore d’avis. Les avis sont laissés par les clients après une mission terminée.',
+                                        style: TextStyle(
+                                            color: Palette.muted,
+                                            fontSize: 13.5),
+                                      ),
+                                    for (var i = 0;
+                                        i < _reviews.length;
+                                        i++) ...[
+                                      _reviewTile(_reviews[i]),
+                                      if (i < _reviews.length - 1)
+                                        const SizedBox(height: 10),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
     );
   }
 

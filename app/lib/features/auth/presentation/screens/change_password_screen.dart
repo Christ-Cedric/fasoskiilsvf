@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../domain/repositories/auth_repository.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
@@ -81,7 +82,128 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final formWidget = Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Sécurité du compte',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF0F172A),
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Pour des raisons de sécurité, veuillez renseigner votre mot de passe actuel puis saisir le nouveau mot de passe.',
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xFF64748B),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          // Mot de passe actuel
+          _buildFieldLabel('Mot de passe actuel'),
+          const SizedBox(height: 8),
+          _buildPasswordField(
+            controller: _currentPasswordController,
+            obscureText: _obscureCurrent,
+            onToggleObscure: () =>
+                setState(() => _obscureCurrent = !_obscureCurrent),
+            hintText: 'Votre mot de passe actuel',
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Veuillez saisir votre mot de passe actuel';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 20),
+
+          // Nouveau mot de passe
+          _buildFieldLabel('Nouveau mot de passe'),
+          const SizedBox(height: 8),
+          _buildPasswordField(
+            controller: _newPasswordController,
+            obscureText: _obscureNew,
+            onToggleObscure: () => setState(() => _obscureNew = !_obscureNew),
+            hintText: 'Au moins 6 caractères',
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Veuillez saisir le nouveau mot de passe';
+              }
+              if (value.length < 6) {
+                return 'Le mot de passe doit comporter au moins 6 caractères';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 20),
+
+          // Confirmation du mot de passe
+          _buildFieldLabel('Confirmer le nouveau mot de passe'),
+          const SizedBox(height: 8),
+          _buildPasswordField(
+            controller: _confirmPasswordController,
+            obscureText: _obscureConfirm,
+            onToggleObscure: () =>
+                setState(() => _obscureConfirm = !_obscureConfirm),
+            hintText: 'Retapez le nouveau mot de passe',
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Veuillez confirmer votre mot de passe';
+              }
+              if (value != _newPasswordController.text) {
+                return 'Les mots de passe ne correspondent pas';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 36),
+
+          // Bouton de validation
+          SizedBox(
+            height: 54,
+            child: ElevatedButton(
+              onPressed: _isLoading ? null : _submit,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF2563EB),
+                foregroundColor: Colors.white,
+                elevation: 3,
+                shadowColor: const Color(0xFF2563EB).withValues(alpha: 0.35),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                ),
+              ),
+              child: _isLoading
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.5,
+                      ),
+                    )
+                  : const Text(
+                      'Enregistrer le nouveau mot de passe',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final mobileScaffold = Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -104,126 +226,29 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Sécurité du compte',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF0F172A),
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Pour des raisons de sécurité, veuillez renseigner votre mot de passe actuel puis saisir le nouveau mot de passe.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF64748B),
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 32),
+          child: formWidget,
+        ),
+      ),
+    );
 
-                // Mot de passe actuel
-                _buildFieldLabel('Mot de passe actuel'),
-                const SizedBox(height: 8),
-                _buildPasswordField(
-                  controller: _currentPasswordController,
-                  obscureText: _obscureCurrent,
-                  onToggleObscure: () =>
-                      setState(() => _obscureCurrent = !_obscureCurrent),
-                  hintText: 'Votre mot de passe actuel',
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Veuillez saisir votre mot de passe actuel';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                // Nouveau mot de passe
-                _buildFieldLabel('Nouveau mot de passe'),
-                const SizedBox(height: 8),
-                _buildPasswordField(
-                  controller: _newPasswordController,
-                  obscureText: _obscureNew,
-                  onToggleObscure: () =>
-                      setState(() => _obscureNew = !_obscureNew),
-                  hintText: 'Au moins 6 caractères',
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Veuillez saisir le nouveau mot de passe';
-                    }
-                    if (value.length < 6) {
-                      return 'Le mot de passe doit comporter au moins 6 caractères';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                // Confirmation du mot de passe
-                _buildFieldLabel('Confirmer le nouveau mot de passe'),
-                const SizedBox(height: 8),
-                _buildPasswordField(
-                  controller: _confirmPasswordController,
-                  obscureText: _obscureConfirm,
-                  onToggleObscure: () =>
-                      setState(() => _obscureConfirm = !_obscureConfirm),
-                  hintText: 'Retapez le nouveau mot de passe',
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Veuillez confirmer votre mot de passe';
-                    }
-                    if (value != _newPasswordController.text) {
-                      return 'Les mots de passe ne correspondent pas';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 36),
-
-                // Bouton de validation
-                SizedBox(
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2563EB),
-                      foregroundColor: Colors.white,
-                      elevation: 3,
-                      shadowColor:
-                          const Color(0xFF2563EB).withValues(alpha: 0.35),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2.5,
-                            ),
-                          )
-                        : const Text(
-                            'Enregistrer le nouveau mot de passe',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
+    return ClientDesktopPage(
+      activeSection: ClientNavSection.profile,
+      title: 'Modifier le mot de passe',
+      subtitle: 'Sécurité de votre compte client',
+      mobileChild: mobileScaffold,
+      desktopBody: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: formWidget,
             ),
           ),
         ),

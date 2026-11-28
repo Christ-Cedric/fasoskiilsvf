@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/client_desktop_shell.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../domain/models/service_request.dart';
 import '../bloc/request_bloc.dart';
@@ -41,9 +42,10 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final desktop = isClientDesktop(context);
     return Scaffold(
       backgroundColor: Palette.background,
-      appBar: pageAppBar(context, 'Mes demandes'),
+      appBar: desktop ? null : pageAppBar(context, 'Mes demandes'),
       body: BlocConsumer<RequestBloc, RequestState>(
         listener: (context, state) {
           if (state is RequestLoaded && state.notificationMessage != null) {
@@ -72,6 +74,98 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
           }
           final all = (state as RequestLoaded).requests;
           final list = all.where(_matches).toList();
+
+          if (desktop) {
+            return RefreshIndicator(
+              onRefresh: () async =>
+                  context.read<RequestBloc>().add(LoadMyRequests()),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppCard(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 14),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final e in _filters.entries)
+                                  ChoiceChip(
+                                    selected: _filter == e.key,
+                                    showCheckmark: false,
+                                    label: Text(e.value),
+                                    labelStyle: TextStyle(
+                                      color: _filter == e.key
+                                          ? Colors.white
+                                          : Palette.text,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12.5,
+                                    ),
+                                    selectedColor: Palette.primary,
+                                    backgroundColor: Colors.white,
+                                    side: BorderSide(
+                                        color: _filter == e.key
+                                            ? Palette.primary
+                                            : Palette.border),
+                                    onSelected: (_) =>
+                                        setState(() => _filter = e.key),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          FilledButton.icon(
+                            onPressed: () => context.push('/request-quote'),
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: const Text('Nouvelle demande'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Palette.primary,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 18, vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: list.isEmpty
+                          ? const Center(
+                              child: Text('Aucune demande dans cette catégorie',
+                                  style: TextStyle(color: Palette.muted)),
+                            )
+                          : LayoutBuilder(
+                              builder: (context, constraints) {
+                                final cols =
+                                    constraints.maxWidth >= 1060 ? 3 : 2;
+                                return GridView.builder(
+                                  itemCount: list.length,
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: cols,
+                                    crossAxisSpacing: 16,
+                                    mainAxisSpacing: 16,
+                                    mainAxisExtent: 176,
+                                  ),
+                                  itemBuilder: (_, i) =>
+                                      RequestCard(request: list[i]),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
           return RefreshIndicator(
             onRefresh: () async =>
                 context.read<RequestBloc>().add(LoadMyRequests()),
