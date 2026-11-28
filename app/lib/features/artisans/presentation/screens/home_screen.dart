@@ -446,9 +446,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     value: '$unreadMessages',
                     subtitle: 'Messagerie directe',
                     pillLabel: 'Ouvrir',
-                    pillColor: unreadMessages > 0
-                        ? Palette.warning
-                        : Palette.muted,
+                    pillColor:
+                        unreadMessages > 0 ? Palette.warning : Palette.muted,
                     pillBg: unreadMessages > 0
                         ? Palette.warningSoft
                         : const Color(0xFFF1F5F9),
@@ -618,8 +617,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _desktopTopArtisansCard(
-      BuildContext context, ArtisanListState state) {
+  Widget _desktopTopArtisansCard(BuildContext context, ArtisanListState state) {
     return AppCard(
       padding: const EdgeInsets.all(22),
       child: Column(
@@ -674,8 +672,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _desktopActiveRequestsCard(
-      BuildContext context, RequestState state) {
+  Widget _desktopActiveRequestsCard(BuildContext context, RequestState state) {
     final relevant = state is RequestLoaded
         ? state.requests
             .where((r) => (r.isPending && r.quotesCount > 0) || r.isActive)
@@ -797,8 +794,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(_heroCards[i].icon,
-                      color: Colors.white, size: 18),
+                  child:
+                      Icon(_heroCards[i].icon, color: Colors.white, size: 18),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -861,7 +858,8 @@ class _DesktopKpiCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = featured ? null : Colors.white;
     final fg = featured ? Colors.white : Palette.ink;
-    final muted = featured ? Colors.white.withValues(alpha: 0.8) : Palette.muted;
+    final muted =
+        featured ? Colors.white.withValues(alpha: 0.8) : Palette.muted;
 
     return Material(
       color: bg ?? Colors.transparent,

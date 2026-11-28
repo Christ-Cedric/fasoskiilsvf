@@ -205,11 +205,10 @@ class _ArtisanProfileScreenState extends State<ArtisanProfileScreen> {
                                     ),
                                     const SizedBox(height: 12),
                                     FilledButton.icon(
-                                      onPressed: () => context.push(
-                                          '/request-quote',
-                                          extra: {
-                                            'categoryId': artisan.category?.id
-                                          }),
+                                      onPressed: () => context
+                                          .push('/request-quote', extra: {
+                                        'categoryId': artisan.category?.id
+                                      }),
                                       icon: const Icon(
                                           Icons.request_quote_rounded),
                                       label: const Text('Demander un devis'),
@@ -231,8 +230,8 @@ class _ArtisanProfileScreenState extends State<ArtisanProfileScreen> {
                                               height: 16,
                                               child: CircularProgressIndicator(
                                                   strokeWidth: 2))
-                                          : const Icon(
-                                              Icons.chat_bubble_outline_rounded),
+                                          : const Icon(Icons
+                                              .chat_bubble_outline_rounded),
                                       label: const Text('Discuter'),
                                       style: OutlinedButton.styleFrom(
                                         foregroundColor: Palette.primary,
@@ -279,8 +278,7 @@ class _ArtisanProfileScreenState extends State<ArtisanProfileScreen> {
                               AppCard(
                                 padding: const EdgeInsets.all(22),
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     SectionTitle(
                                         'Avis clients (${artisan.reviewsCount})'),
