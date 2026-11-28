@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, height=720">
+  <title>FasoSkills Motion Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #1e293b 0%, #0f172a 60%, #020617 100%);
+      color: #fff;
+      position: relative;
+    }
+
+    /* Ambient animated particles or glowing blobs */
+    .glow-1 {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.18) 0%, rgba(14, 165, 233, 0) 70%);
+      top: -100px;
+      left: -100px;
+      border-radius: 50%;
+      filter: blur(40px);
+    }
+    .glow-2 {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0) 70%);
+      bottom: -150px;
+      right: -100px;
+      border-radius: 50%;
+      filter: blur(50px);
+    }
+
+    /* Top Brand Bar */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 45px;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+    }
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #ffffff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .project-tag {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .progress-bar-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.1s linear;
+    }
+
+    /* Main Stage */
+    .stage {
+      position: absolute;
+      top: 60px;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 25px 60px 30px 60px;
+    }
+
+    /* Left Info Panel (Motion Titles & Explanations) */
+    .info-pane {
+      width: 520px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 10;
+    }
+    .module-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 16px;
+      width: fit-content;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .badge-client { background: rgba(14, 165, 233, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .badge-artisan { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .badge-admin { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.4); }
+    .badge-auth { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+
+    .step-counter {
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .slide-title {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #f8fafc;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+    .slide-desc {
+      font-size: 16px;
+      line-height: 1.55;
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+    .feature-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    /* Right Showcase Mockup (Phone / Desktop) */
+    .mockup-pane {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      position: relative;
+    }
+
+    /* Phone Mockup Frame */
+    .phone-frame {
+      width: 290px;
+      height: 590px;
+      background: #000;
+      border-radius: 42px;
+      border: 9px solid #1e293b;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 35px rgba(56, 189, 248, 0.18);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Dynamic Island / Notch */
+    .notch {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 18px;
+      background: #000;
+      border-radius: 12px;
+      z-index: 30;
+    }
+    .screen-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+      transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .screen-img.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Intro & Outro Overlays */
+    .overlay-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    .overlay-card.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .overlay-logo {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #0284c7, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      font-weight: 900;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(2, 132, 199, 0.5);
+    }
+    .overlay-title {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #f8fafc, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .overlay-sub {
+      font-size: 20px;
+      color: #38bdf8;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    .tech-badges {
+      display: flex;
+      gap: 12px;
+    }
+    .tech-pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+
+  <!-- Top Navigation Bar -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">F</div>
+      <div class="brand-name">FasoSkills</div>
+    </div>
+    <div class="project-tag" id="headerTag">Topic T18 • HomeService Platform</div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- Main Showcase Stage -->
+  <div class="stage">
+    <!-- Left: Slide Information -->
+    <div class="info-pane">
+      <div class="step-counter" id="stepCounter">Étape 01 / 44</div>
+      <div class="module-badge badge-auth" id="moduleBadge">Authentification</div>
+      <h1 class="slide-title" id="slideTitle">Connexion sécurisée</h1>
+      <p class="slide-desc" id="slideDesc">Accès rapide par e-mail et mot de passe avec validation JWT sécurisée et gestion des rôles.</p>
+      <div class="features-list" id="featuresList">
+        <div class="feature-pill"><div class="feature-dot"></div><span>Sélection rapide de profil (Client / Artisan)</span></div>
+        <div class="feature-pill"><div class="feature-dot"></div><span>Connexion instantanée par JWT Tokens</span></div>
+      </div>
+    </div>
+
+    <!-- Right: Smartphone Frame Display -->
+    <div class="mockup-pane">
+      <div class="phone-frame" id="phoneFrame">
+        <div class="notch"></div>
+        <img class="screen-img active" id="currentImg" src="" alt="FasoSkills App Screen">
+      </div>
+    </div>
+  </div>
+
+  <!-- Intro Screen Overlay -->
+  <div class="overlay-card show" id="introOverlay">
+    <div class="overlay-logo">F</div>
+    <h1 class="overlay-title">FasoSkills Platform</h1>
+    <div class="overlay-sub">Démonstration Complète du Système • T18 HomeService</div>
+    <div class="tech-badges">
+      <span class="tech-pill">Flutter Mobile</span>
+      <span class="tech-pill">Node.js Express 5</span>
+      <span class="tech-pill">MongoDB Atlas</span>
+      <span class="tech-pill">WebSocket Socket.IO</span>
+    </div>
+  </div>
+
+  <!-- Outro Screen Overlay -->
+  <div class="overlay-card" id="outroOverlay">
+    <div class="overlay-logo">✓</div>
+    <h1 class="overlay-title">FasoSkills Opérationnel</h1>
+    <div class="overlay-sub">100% Exigences Académiques & Techniques Validées</div>
+    <div class="tech-badges">
+      <span class="tech-pill">74 Tests Flutter OK</span>
+      <span class="tech-pill">71 Tests Backend OK</span>
+      <span class="tech-pill">Production Live OnRender</span>
+    </div>
+  </div>
+
+  <script>
+    // Data registry for all 44 screenshots
+    const screens = [
+      {
+        file: "01_connexion.png",
+        module: "Authentification",
+        badge: "badge-auth",
+        title: "Connexion sécurisée",
+        desc: "Interface moderne avec authentification par identifiant ou accès rapide un-clic pour les démonstrations.",
+        bullets: ["Validation JWT & Refresh Token", "Sélection de compte de test préconfigurée"]
+      },
+      {
+        file: "02_inscription_client.png",
+        module: "Authentification",
+        badge: "badge-auth",
+        title: "Inscription Client",
+        desc: "Formulaire d'enregistrement complet pour les utilisateurs demandeurs de services à domicile.",
+        bullets: ["Validation des champs en direct", "Sécurisation du mot de passe"]
+      },
+      {
+        file: "03_inscription_artisan.png",
+        module: "Authentification",
+        badge: "badge-auth",
+        title: "Inscription Artisan",
+        desc: "Enregistrement professionnel avec sélection du métier (Plombier, Électricien, etc.) et expérience.",
+        bullets: ["Sélection des compétences clés", "Statut initial En Attente de Vérification"]
+      },
+      {
+        file: "04_mdp_oublie_email.png",
+        module: "Sécurité & Mot de Passe",
+        badge: "badge-auth",
+        title: "Demande de Réinitialisation",
+        desc: "Procédure sécurisée de récupération de mot de passe par code à usage unique (OTP).",
+        bullets: ["Envoi immédiat d'un code à 6 chiffres", "Protection anti-bruteforce"]
+      },
+      {
+        file: "05_mdp_oublie_code.png",
+        module: "Sécurité & Mot de Passe",
+        badge: "badge-auth",
+        title: "Validation du Code OTP",
+        desc: "Saisie ergonomique du code de vérification reçu par l'utilisateur.",
+        bullets: ["Expiration programmée du jeton", "Chiffrement du nouveau mot de passe"]
+      },
+      {
+        file: "06_email_code_otp_mailpit.png",
+        module: "Infrastructure E-mail",
+        badge: "badge-auth",
+        title: "Serveur SMTP & Mailpit",
+        desc: "Démonstration de la délivrance réelle du courrier électronique OTP via le service SMTP intégré.",
+        bullets: ["Modèle HTML soigné FasoSkills", "Délivrance instantanée en boîte de réception"]
+      },
+      {
+        file: "07_client_accueil.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Accueil Client interactif",
+        desc: "Tableau de bord utilisateur avec bannières promotionnelles et accès direct aux corps de métier.",
+        bullets: ["Catégories interactives (Plomberie, Peinture...)", "Recommandations d'artisans populaires"]
+      },
+      {
+        file: "08_client_recherche_artisans.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Recherche & Filtres",
+        desc: "Moteur de recherche multicritère par métier, ville, note et rayon kilométrique.",
+        bullets: ["Filtre par géolocalisation & tarif", "Affichage instantané des badges vérifiés"]
+      },
+      {
+        file: "09_client_profil_artisan.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Profil Artisan Détaillé",
+        desc: "Consultation de la fiche d'un artisan : biographie, compétences, galerie et avis clients.",
+        bullets: ["Bouton 'Demander un devis'", "Score de confiance et certifications"]
+      },
+      {
+        file: "10_client_nouvelle_demande.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Création d'une Demande",
+        desc: "Publication d'un besoin de dépannage avec catégorie, budget indicatif et photos.",
+        bullets: ["Localisation précise du chantier", "Choix du niveau d'urgence"]
+      },
+      {
+        file: "11_client_demande_publiee.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Confirmation de Publication",
+        desc: "La demande est diffusée en temps réel aux artisans qualifiés des environs.",
+        bullets: ["Diffusion WebSocket instantanée", "Statut 'Ouvert aux devis'"]
+      },
+      {
+        file: "12_client_mes_demandes.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Suivi des Demandes",
+        desc: "Historique et statut de toutes les demandes : En attente, En cours et Terminées.",
+        bullets: ["Compteur de devis reçus", "Accès rapide aux détails du projet"]
+      },
+      {
+        file: "13_client_devis_recus_temps_reel.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Réception des Devis",
+        desc: "Comparatif des offres soumises par les artisans avec tarifs détaillés et délais.",
+        bullets: ["Mise à jour Socket.IO en direct", "Action 'Accepter' ou 'Refuser'"]
+      },
+      {
+        file: "14_client_confirmation_acceptation.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Validation de la Mission",
+        desc: "Le client valide le devis retenu, déclenchant le passage en mission active.",
+        bullets: ["Notification automatique à l'artisan", "Ouverture du canal de messagerie"]
+      },
+      {
+        file: "15_client_mission_en_cours.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Mission en Cours",
+        desc: "Suivi de l'exécution des travaux et contact permanent avec l'artisan mandaté.",
+        bullets: ["Suivi d'avancement des étapes", "Bouton de clôture du chantier"]
+      },
+      {
+        file: "16_client_discussions.png",
+        module: "Messagerie & Chat",
+        badge: "badge-client",
+        title: "Boîte de Discussions",
+        desc: "Liste de l'ensemble des conversations actives liées aux projets et devis.",
+        bullets: ["Indicateurs de messages non lus", "Synchronisation instantanée"]
+      },
+      {
+        file: "17_client_messagerie.png",
+        module: "Messagerie & Chat",
+        badge: "badge-client",
+        title: "Chat en Temps Réel",
+        desc: "Messagerie instantanée bidirectionnelle fluide propulsée par WebSockets.",
+        bullets: ["Horodatage des messages", "Échange d'instructions et détails"]
+      },
+      {
+        file: "18_client_avis.png",
+        module: "Évaluations",
+        badge: "badge-client",
+        title: "Formulaire d'Évaluation",
+        desc: "Notation de la prestation terminée : attribution d'étoiles (1 à 5) et commentaire.",
+        bullets: ["Notation multicritère", "Transparence de la communauté"]
+      },
+      {
+        file: "19_client_avis_publie.png",
+        module: "Évaluations",
+        badge: "badge-client",
+        title: "Avis Public Enregistré",
+        desc: "La note est immédiatement intégrée au score moyen et à la réputation de l'artisan.",
+        bullets: ["Mise à jour du profil artisan", "Garantie d'authenticité de la mission"]
+      },
+      {
+        file: "20_client_notifications.png",
+        module: "Notifications",
+        badge: "badge-client",
+        title: "Centre de Notifications",
+        desc: "Flux d'alertes en direct pour chaque événement : nouveau devis, message ou mise à jour.",
+        bullets: ["Badges d'alertes non lues", "Marquage automatique comme lu"]
+      },
+      {
+        file: "21_client_profil.png",
+        module: "Espace Client",
+        badge: "badge-client",
+        title: "Gestion du Compte Client",
+        desc: "Paramètres personnels, modification des coordonnées, langue et mode sombre.",
+        bullets: ["Sécurité et changement de mot de passe", "Bouton de déconnexion sécurisé"]
+      },
+      {
+        file: "22_artisan_accueil.png",
+        module: "Espace Artisan",
+        badge: "badge-artisan",
+        title: "Tableau de Bord Artisan",
+        desc: "Vue d'ensemble de l'activité pro : chiffre d'affaires, missions en cours et nouvelles opportunités.",
+        bullets: ["Statistiques de performance", "Accès rapide aux opportunités locales"]
+      },
+      {
+        file: "23_artisan_demandes.png",
+        module: "Espace Artisan",
+        badge: "badge-artisan",
+        title: "Marché des Demandes",
+        desc: "Flux des travaux disponibles correspondant exactement au métier de l'artisan.",
+        bullets: ["Filtre par zone d'intervention", "Détails complets de la demande client"]
+      },
+      {
+        file: "24_artisan_formulaire_devis.png",
+        module: "Espace Artisan",
+        badge: "badge-artisan",
+        title: "Émission d'un Devis",
+        desc: "Formulaire de chiffrage avec montant proposé, délai estimé et note explicative.",
+        bullets: ["Calcul automatisé", "Envoi direct au smartphone du client"]
+      },
+      {
+        file: "25_artisan_devis_envoye.png",
+        module: "Espace Artisan",
+        badge: "badge-artisan",
+        title: "Devis Transmis avec Succès",
+        desc: "Notification de transmission réussie et suivi de l'état d'acceptation par le client.",
+        bullets: ["Suivi en temps réel", "Passage en attente de réponse"]
+      },
+      {
+        file: "26_artisan_discussions.png",
+        module: "Espace Artisan",
+        badge: "badge-artisan",
+        title: "Conversations Clients",
+        desc: "Gestion centralisée de la relation clientèle avec les prospects et chantiers en cours.",
+        bullets: ["Filtre par projet", "Aperçu du dernier message échangé"]
+      },
+      {
+        file: "27_artisan_messagerie.png",
+        module: "Espace Artisan",
+        badge: "badge-artisan",
+        title: "Messagerie Côté Artisan",
+        desc: "Dialogue en direct pour coordonner l'arrivée sur les lieux et ajuster le planning.",
+        bullets: ["Réactivité mobile optimale", "Communication sans intermédiaire"]
+      },
+      {
+        file: "28_artisan_missions.png",
+        module: "Espace Artisan",
+        badge: "badge-artisan",
+        title: "Suivi des Chantiers",
+        desc: "Visualisation globale du carnet de commandes et clôture des chantiers réalisés.",
+        bullets: ["Validation des fins de travaux", "Historique complet des réalisations"]
+      },
+      {
+        file: "29_artisan_profil.png",
+        module: "Espace Artisan",
+        badge: "badge-artisan",
+        title: "Portfolio & Réputation",
+        desc: "Vitrine professionnelle : diplômes, galerie des chantiers et recueil des avis certifiés.",
+        bullets: ["Gestion du tarif horaire", "Affichage du badge vérifié officiel"]
+      },
+      {
+        file: "30_admin_tableau_de_bord.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Cockpit d'Administration",
+        desc: "Supervision globale de la plateforme : KPIs d'utilisateurs, volume d'affaires et alertes.",
+        bullets: ["Graphiques d'activité dynamique", "Statuts du système en direct"]
+      },
+      {
+        file: "31_admin_menu_plus.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Navigation Back-Office",
+        desc: "Menu complet des modules administratifs : artisans, catégories, audit et conformité.",
+        bullets: ["Organisation modulaire", "Accès sécurisé réservé aux administrateurs"]
+      },
+      {
+        file: "32_admin_utilisateurs.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Gestion des Utilisateurs",
+        desc: "Annuaire des comptes clients et artisans avec filtrage par rôle et statut.",
+        bullets: ["Recherche instantanée", "Actions de blocage ou réinitialisation"]
+      },
+      {
+        file: "33_admin_utilisateur_suspendu.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Modération des Comptes",
+        desc: "Suspension immédiate d'un compte non conforme avec journalisation dans l'audit.",
+        bullets: ["Sanctions immédiates", "Maintien de la sécurité de la communauté"]
+      },
+      {
+        file: "34_admin_artisans.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Contrôle des Artisans",
+        desc: "Vérification des profils professionnels et contrôle rigoureux des dossiers.",
+        bullets: ["Liste des dossiers en attente", "Historique des certifications"]
+      },
+      {
+        file: "35_admin_verification_artisan.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Dossier de Certification",
+        desc: "Examen des pièces justificatives (diplômes, pièce d'identité) fournies par l'artisan.",
+        bullets: ["Validation officielle", "Octroi du badge 'Vérifié'"]
+      },
+      {
+        file: "36_admin_badge_attribue.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Attribution du Badge",
+        desc: "Confirmation de la certification conférant un label de confiance sur le réseau.",
+        bullets: ["Mise en avant sur l'application", "Augmentation de la confiance clients"]
+      },
+      {
+        file: "37_admin_categories.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Gestion des Catégories",
+        desc: "Création et paramétrage des métiers disponibles (Plomberie, Menuiserie, Peinture...).",
+        bullets: ["Gestion des icônes et intitulés", "Activation/désactivation en direct"]
+      },
+      {
+        file: "38_admin_demandes.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Supervision des Missions",
+        desc: "Vue macroscopique de l'ensemble des demandes postées et des transactions en cours.",
+        bullets: ["Contrôle de la bonne exécution", "Intervention en cas de blocage"]
+      },
+      {
+        file: "39_admin_moderation.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Modération des Avis",
+        desc: "Garantie de courtoisie et d'intégrité : traitement des signalements et avis suspects.",
+        bullets: ["Suppression des propos inappropriés", "Protection de l'image de marque"]
+      },
+      {
+        file: "40_admin_statistiques.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Analytique & Croissance",
+        desc: "Mesure de la croissance du parc d'utilisateurs, des devis acceptés et du churn rate.",
+        bullets: ["Indicateurs décisionnels", "Rapports d'activité exportables"]
+      },
+      {
+        file: "41_admin_administrateurs.png",
+        module: "Espace Administration",
+        badge: "badge-admin",
+        title: "Gestion de l'Équipe Admin",
+        desc: "Attribution des rôles hiérarchiques : Super Administrateur, Modérateur et Opérateur.",
+        bullets: ["Ségrégation stricte des pouvoirs", "Principe du moindre privilège"]
+      },
+      {
+        file: "42_admin_journal_audit.png",
+        module: "Conformité & Audit",
+        badge: "badge-admin",
+        title: "Journal d'Audit Sécurisé",
+        desc: "Traçabilité intégrale de toutes les actions administratives sensibles avec IP et timestamp.",
+        bullets: ["Journal infalsifiable", "Exigence académique & RGPD validée"]
+      },
+      {
+        file: "43_admin_parametres_enregistres.png",
+        module: "Configuration Système",
+        badge: "badge-admin",
+        title: "Paramètres de la Plateforme",
+        desc: "Configuration des taux de commission, politiques de sécurité et maintenance.",
+        bullets: ["Sauvegarde dynamique en base", "Prise d'effet immédiate"]
+      },
+      {
+        file: "44_admin_rbac_moderatrice_refusee.png",
+        module: "Sécurité RBAC",
+        badge: "badge-admin",
+        title: "Preuve de Sécurité RBAC",
+        desc: "Démonstration du refus d'accès 403 lorsqu'un compte modérateur tente d'accéder aux réglages super-admin.",
+        bullets: ["Vérification Middleware stricte", "Protection totale des données critiques"]
+      }
+    ];
+
+    let currentIndex = 0;
+    const currentImg = document.getElementById("currentImg");
+    const slideTitle = document.getElementById("slideTitle");
+    const slideDesc = document.getElementById("slideDesc");
+    const moduleBadge = document.getElementById("moduleBadge");
+    const stepCounter = document.getElementById("stepCounter");
+    const featuresList = document.getElementById("featuresList");
+    const progressBar = document.getElementById("progressBar");
+    const introOverlay = document.getElementById("introOverlay");
+    const outroOverlay = document.getElementById("outroOverlay");
+
+    function renderScreen(idx) {
+      const item = screens[idx];
+      stepCounter.textContent = `Étape ${String(idx + 1).padStart(2, '0')} / ${screens.length}`;
+      moduleBadge.textContent = item.module;
+      moduleBadge.className = `module-badge ${item.badge}`;
+      slideTitle.textContent = item.title;
+      slideDesc.textContent = item.desc;
+      
+      featuresList.innerHTML = item.bullets.map(b => `
+        <div class="feature-pill">
+          <div class="feature-dot"></div>
+          <span>${b}</span>
+        </div>
+      `).join('');
+
+      progressBar.style.width = `${((idx + 1) / screens.length) * 100}%`;
+
+      // Animate phone image
+      currentImg.classList.remove("active");
+      setTimeout(() => {
+        currentImg.src = `../screenshots/${item.file}`;
+        currentImg.classList.add("active");
+      }, 150);
+    }
+
+    // Motion Controller exposed to window
+    window.animationFinished = false;
+
+    async function startDemoMotion() {
+      // 1. Intro display (2.5 seconds)
+      introOverlay.classList.add("show");
+      await new Promise(r => setTimeout(r, 2200));
+      introOverlay.classList.remove("show");
+      await new Promise(r => setTimeout(r, 500));
+
+      // 2. Play all 44 screens (2 seconds each = ~88 seconds total)
+      for (let i = 0; i < screens.length; i++) {
+        currentIndex = i;
+        renderScreen(i);
+        await new Promise(r => setTimeout(r, 2000));
+      }
+
+      // 3. Outro display (3.5 seconds)
+      outroOverlay.classList.add("show");
+      await new Promise(r => setTimeout(r, 3500));
+
+      window.animationFinished = true;
+    }
+
+    // Expose start trigger
+    window.startDemoMotion = startDemoMotion;
+  </script>
+</body>
+</html>
