@@ -4,7 +4,8 @@ import jwt from 'jsonwebtoken';
 import { User, RefreshToken, type IUser } from './auth.model.js';
 import { ArtisanProfile } from '../artisans/artisan.model.js';
 import { env } from '../../config/env.js';
-import { ConflictError, UnauthorizedError, NotFoundError } from '../../core/errors/app-error.js';
+import { AppError, ConflictError, ForbiddenError, UnauthorizedError, NotFoundError } from '../../core/errors/app-error.js';
+import { PlatformSettings } from '../admin/settings.model.js';
 import type { RegisterInput, LoginInput, UpdateMeInput, ChangePasswordInput } from './auth.schema.js';
 
 /** Single public shape of a user, identical for register, login and /me. */
@@ -19,6 +20,25 @@ function toPublicUser(user: IUser, artisanProfileId?: string) {
     isVerified: user.isVerified,
     artisanProfileId,
   };
+}
+
+/** Platform switches set by a SUPER_ADMIN in the administration settings. */
+async function platformSwitches() {
+  const settings = await PlatformSettings.findOne().select('maintenanceMode registrationOpen').lean();
+  return {
+    maintenanceMode: settings?.maintenanceMode ?? false,
+    registrationOpen: settings?.registrationOpen ?? true,
+  };
+}
+
+/** Refuses access to suspended accounts and, during maintenance, to non-admins. */
+async function assertCanSignIn(user: IUser) {
+  if (user.isSuspended) {
+    throw new ForbiddenError('Ce compte est suspendu. Contactez le support FasoSkills.');
+  }
+  if (user.role !== 'admin' && (await platformSwitches()).maintenanceMode) {
+    throw new AppError(503, 'MAINTENANCE', 'La plateforme est en maintenance. Réessayez plus tard.');
+  }
 }
 
 export class AuthService {
@@ -47,6 +67,9 @@ export class AuthService {
   }
 
   public async register(input: RegisterInput) {
+    if (!(await platformSwitches()).registrationOpen) {
+      throw new ForbiddenError('Les inscriptions sont temporairement fermées.');
+    }
     const existing = await User.findOne({ email: input.email.toLowerCase() });
     if (existing) {
       throw new ConflictError('A user with this email already exists');
@@ -111,6 +134,8 @@ export class AuthService {
       throw new UnauthorizedError('Invalid credentials');
     }
 
+    await assertCanSignIn(user);
+
     let artisanProfileId: string | undefined;
     if (user.role === 'artisan') {
       const profile = await ArtisanProfile.findOne({ userId: user._id });
@@ -159,6 +184,8 @@ export class AuthService {
     if (!user) {
       throw new NotFoundError('User not found');
     }
+
+    await assertCanSignIn(user);
 
     let artisanProfileId: string | undefined;
     if (user.role === 'artisan') {

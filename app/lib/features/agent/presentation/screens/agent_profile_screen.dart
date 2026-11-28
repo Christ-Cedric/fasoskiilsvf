@@ -7,7 +7,7 @@ import '../../../../shared/widgets/account_section.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../artisans/domain/models/artisan.dart';
 import '../../../artisans/domain/repositories/artisan_repository.dart';
-import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/widgets/profile_photo_sheet.dart';
 import '../bloc/artisan_work_cubit.dart';
 

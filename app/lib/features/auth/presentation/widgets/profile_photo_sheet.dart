@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../shared/widgets/ui_kit.dart';
-import 'package:fasoskills_core/features/auth/domain/models/user.dart';
-import 'package:fasoskills_core/features/auth/domain/repositories/auth_repository.dart';
-import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
+import '../../domain/models/user.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../bloc/auth_bloc.dart';
 
 /// Modal bottom sheet allowing users to:
 /// 1. Pick a photo from Gallery

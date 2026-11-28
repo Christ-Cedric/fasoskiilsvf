@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fasoskills_core/core/utils/formatters.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/ui_kit.dart';
-import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/models/message.dart';
 import '../bloc/conversations_cubit.dart';
 

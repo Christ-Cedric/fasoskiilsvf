@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/di/injection.dart';
-import 'package:fasoskills_core/features/auth/domain/models/user.dart';
-import 'package:fasoskills_core/features/auth/domain/repositories/auth_repository.dart';
-import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/domain/models/user.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/widgets/profile_photo_sheet.dart';
 import 'ui_kit.dart';
 

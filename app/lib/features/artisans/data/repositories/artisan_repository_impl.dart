@@ -1,7 +1,7 @@
-import 'package:fasoskills_core/core/errors/failure.dart';
-import 'package:fasoskills_core/core/errors/result.dart';
-import 'package:fasoskills_core/core/network/api_client.dart';
-import 'package:fasoskills_core/core/storage/cache_service.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/errors/result.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/storage/cache_service.dart';
 import '../../domain/models/artisan.dart';
 import '../../domain/models/artisan_stats.dart';
 import '../../domain/repositories/artisan_repository.dart';

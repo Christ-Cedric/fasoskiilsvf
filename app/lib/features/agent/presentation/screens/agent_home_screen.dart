@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../shared/widgets/ui_kit.dart';
-import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../notifications/presentation/bloc/notifications_cubit.dart';
 import '../bloc/artisan_work_cubit.dart';
 import 'agent_requests_screen.dart';
@@ -133,9 +133,10 @@ class AgentHomeScreen extends StatelessWidget {
                                     color: Palette.star, size: 15),
                                 const SizedBox(width: 4),
                                 Text(
+                                  // No fake score before the first review.
                                   s.reviewsCount > 0
                                       ? s.rating.toStringAsFixed(1)
-                                      : '5.0',
+                                      : 'Nouveau',
                                   style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.w800,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fasoskills_core/core/utils/formatters.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../domain/models/service_request.dart';
 import '../bloc/request_bloc.dart';

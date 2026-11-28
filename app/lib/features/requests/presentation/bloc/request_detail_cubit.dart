@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:fasoskills_core/core/errors/result.dart';
-import 'package:fasoskills_core/core/network/ws_client.dart';
+import '../../../../core/errors/result.dart';
+import '../../../../core/network/ws_client.dart';
 import '../../domain/models/quote.dart';
 import '../../domain/models/service_request.dart';
 import '../../domain/repositories/request_repository.dart';

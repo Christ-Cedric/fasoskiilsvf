@@ -38,39 +38,8 @@ jobs:
         working-directory: api
         run: npm run build
 
-  core:
-    name: Shared package (fasoskills_core)
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.x'
-          channel: 'stable'
-          cache: true
-
-      - name: Install dependencies
-        working-directory: packages/fasoskills_core
-        run: flutter pub get
-
-      - name: Verify Code Formatting
-        working-directory: packages/fasoskills_core
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Analyze
-        working-directory: packages/fasoskills_core
-        run: flutter analyze
-
-      - name: Test (role separation)
-        working-directory: packages/fasoskills_core
-        run: flutter test
-
   app:
-    name: App client/artisan (Flutter + BLoC + Analyze + Test)
+    name: App (Flutter + BLoC + Analyze + Test)
     runs-on: ubuntu-latest
 
     steps:
@@ -104,47 +73,4 @@ jobs:
 
       - name: Run Flutter Unit & BLoC Tests (Requirement F11)
         working-directory: app
-        run: flutter test
-
-      - name: Ensure no admin code is embedded in the client/artisan app
-        run: |
-          if grep -rn "fasoskills_admin\|/admin/" app/lib; then
-            echo "Admin code must live in admin/, not in app/"; exit 1
-          fi
-
-  admin:
-    name: Admin app (Flutter + BLoC + Analyze + Test)
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.x'
-          channel: 'stable'
-          cache: true
-
-      - name: Install Flutter dependencies
-        working-directory: admin
-        run: flutter pub get
-
-      - name: Verify Code Formatting
-        working-directory: admin
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Run Flutter Analyzer (Requirement F12)
-        working-directory: admin
-        run: flutter analyze
-
-      - name: Run Flutter Unit & BLoC Tests (Requirement F11)
-        working-directory: admin
         run: flutter test

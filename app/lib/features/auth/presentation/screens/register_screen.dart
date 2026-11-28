@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
-import 'package:fasoskills_core/core/theme/app_theme.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../artisans/domain/models/artisan.dart';
 import '../../../artisans/domain/repositories/artisan_repository.dart';
-import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
+import '../bloc/auth_bloc.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});

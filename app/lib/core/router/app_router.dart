@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fasoskills_core/features/auth/domain/repositories/auth_repository.dart';
-import 'package:fasoskills_core/features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../di/injection.dart';
-import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/change_password_screen.dart';
-import 'package:fasoskills_core/features/auth/presentation/screens/splash_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/profile_screen.dart';
 import '../../features/artisans/presentation/screens/home_screen.dart';
 import '../../features/artisans/presentation/screens/artisans_screen.dart';
@@ -23,12 +23,24 @@ import '../../features/agent/presentation/screens/agent_home_screen.dart';
 import '../../features/agent/presentation/screens/agent_requests_screen.dart';
 import '../../features/agent/presentation/screens/agent_missions_screen.dart';
 import '../../features/agent/presentation/screens/agent_profile_screen.dart';
+import '../../features/admin/dashboard/presentation/screens/admin_dashboard_screen.dart';
+import '../../features/admin/dashboard/presentation/screens/admin_users_screen.dart';
+import '../../features/admin/dashboard/presentation/screens/admin_requests_screen.dart';
+import '../../features/admin/dashboard/presentation/screens/admin_claims_screen.dart';
+import '../../features/admin/dashboard/presentation/screens/admin_stats_screen.dart';
+import '../../features/admin/dashboard/presentation/screens/admin_administrators_screen.dart';
+import '../../features/admin/dashboard/presentation/screens/admin_audit_logs_screen.dart';
+import '../../features/admin/dashboard/presentation/screens/admin_settings_screen.dart';
+import '../../features/admin/artisans/presentation/screens/admin_artisans_screen.dart';
+import '../../features/admin/artisans/presentation/screens/admin_artisan_detail_screen.dart';
+import '../../features/admin/categories/presentation/screens/admin_categories_screen.dart';
+import '../../features/admin/moderation/presentation/screens/admin_moderation_screen.dart';
+import '../../features/admin/profile/presentation/screens/admin_profile_screen.dart';
 import '../../shared/widgets/role_shells.dart';
 
-/// Which part of the app a location belongs to (client/artisan app only:
-/// the administration back-office is a separate application, `admin/`). Each role may only enter its own
+/// Which part of the app a location belongs to. Each role may only enter its own
 /// space; `/chat/*` and `/notifications` are shared and scoped by the API.
-enum _Space { auth, client, artisan, shared }
+enum _Space { auth, client, artisan, admin, shared }
 
 _Space _spaceOf(String loc) {
   if (loc == '/splash' ||
@@ -37,6 +49,7 @@ _Space _spaceOf(String loc) {
       loc == '/forgot-password') {
     return _Space.auth;
   }
+  if (loc.startsWith('/admin')) return _Space.admin;
   if (loc.startsWith('/agent')) return _Space.artisan;
   if (loc.startsWith('/chat/') ||
       loc == '/notifications' ||
@@ -52,6 +65,7 @@ class AppRouter {
   AppRouter({required this.authBloc});
 
   static String homeFor(Authenticated auth) {
+    if (auth.user.isAdmin) return '/admin/dashboard';
     if (auth.user.isArtisan) return '/agent/home';
     return '/home';
   }
@@ -93,6 +107,7 @@ class AppRouter {
         _Space.shared => true,
         _Space.client => authState.user.isClient,
         _Space.artisan => authState.user.isArtisan,
+        _Space.admin => authState.user.isAdmin,
         _Space.auth => false,
       };
       return allowed ? null : home;
@@ -208,6 +223,49 @@ class AppRouter {
       GoRoute(
           path: '/notifications',
           builder: (context, state) => const NotificationsScreen()),
+
+      // ── Admin space (role `admin`, guarded above) ─────────────────────────
+      GoRoute(
+          path: '/admin/dashboard',
+          builder: (context, state) => const AdminDashboardScreen()),
+      GoRoute(
+          path: '/admin/users',
+          builder: (context, state) => const AdminUsersScreen()),
+      GoRoute(
+          path: '/admin/artisans',
+          builder: (context, state) => const AdminArtisansScreen()),
+      GoRoute(
+        path: '/admin/artisans/:id',
+        builder: (context, state) =>
+            AdminArtisanDetailScreen(artisanId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+          path: '/admin/categories',
+          builder: (context, state) => const AdminCategoriesScreen()),
+      GoRoute(
+          path: '/admin/requests',
+          builder: (context, state) => const AdminRequestsScreen()),
+      GoRoute(
+          path: '/admin/claims',
+          builder: (context, state) => const AdminClaimsScreen()),
+      GoRoute(
+          path: '/admin/stats',
+          builder: (context, state) => const AdminStatsScreen()),
+      GoRoute(
+          path: '/admin/administrators',
+          builder: (context, state) => const AdminAdministratorsScreen()),
+      GoRoute(
+          path: '/admin/audit-logs',
+          builder: (context, state) => const AdminAuditLogsScreen()),
+      GoRoute(
+          path: '/admin/settings',
+          builder: (context, state) => const AdminSettingsScreen()),
+      GoRoute(
+          path: '/admin/moderation',
+          builder: (context, state) => const AdminModerationScreen()),
+      GoRoute(
+          path: '/admin/profile',
+          builder: (context, state) => const AdminProfileScreen()),
     ],
   );
 }

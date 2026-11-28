@@ -35,3 +35,6 @@ backend/staticfiles/
 .DS_Store
 .idea/
 .vscode/
+
+# Documentation build output
+docs/src/.build/

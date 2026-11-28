@@ -3,15 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'core/di/injection.dart';
-import 'package:fasoskills_core/core/network/ws_client.dart';
+import 'core/network/ws_client.dart';
 import 'core/router/app_router.dart';
-import 'package:fasoskills_core/core/theme/app_theme.dart';
-import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/artisans/presentation/bloc/artisan_list_bloc.dart';
 import 'features/requests/presentation/bloc/request_bloc.dart';
 import 'features/chat/presentation/bloc/conversations_cubit.dart';
 import 'features/notifications/presentation/bloc/notifications_cubit.dart';
 import 'features/agent/presentation/bloc/artisan_work_cubit.dart';
+import 'features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
+import 'features/admin/artisans/presentation/bloc/admin_artisans_bloc.dart';
+import 'features/admin/categories/presentation/bloc/categories_bloc.dart';
+import 'features/admin/moderation/presentation/bloc/moderation_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -103,6 +107,12 @@ class _FasoSkillsAppState extends State<FasoSkillsApp> {
         BlocProvider<ConversationsCubit>.value(value: _conversations),
         BlocProvider<NotificationsCubit>.value(value: _notifications),
         BlocProvider<ArtisanWorkCubit>.value(value: _artisanWork),
+        BlocProvider<AdminDashboardBloc>(
+            create: (_) => getIt<AdminDashboardBloc>()),
+        BlocProvider<AdminArtisansBloc>(
+            create: (_) => getIt<AdminArtisansBloc>()),
+        BlocProvider<CategoriesBloc>(create: (_) => getIt<CategoriesBloc>()),
+        BlocProvider<ModerationBloc>(create: (_) => getIt<ModerationBloc>()),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) => _onAuthChanged(state),

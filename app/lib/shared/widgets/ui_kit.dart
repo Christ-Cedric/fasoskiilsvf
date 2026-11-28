@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:fasoskills_core/core/utils/formatters.dart';
+import '../../core/utils/formatters.dart';
 
 /// Colours of the FasoSkills blue redesign, shared by the client and artisan spaces.
 class Palette {

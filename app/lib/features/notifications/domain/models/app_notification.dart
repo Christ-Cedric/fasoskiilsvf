@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:fasoskills_core/core/utils/json_utils.dart';
+import '../../../../core/utils/json_utils.dart';
 
 class AppNotification extends Equatable {
   final String id;

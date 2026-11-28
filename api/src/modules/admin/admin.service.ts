@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
-import { User, type AdminRole } from '../auth/auth.model.js';
+import { User, RefreshToken, type AdminRole } from '../auth/auth.model.js';
 import { ArtisanProfile } from '../artisans/artisan.model.js';
 import { ServiceRequest } from '../requests/request.model.js';
 import { Quote } from '../quotes/quote.model.js';
@@ -431,6 +431,11 @@ export class AdminService {
     user.suspendedBy = suspended ? new mongoose.Types.ObjectId(adminId) : undefined;
 
     await user.save();
+
+    if (suspended) {
+      // Close every open session: the account can no longer refresh its tokens.
+      await RefreshToken.updateMany({ userId: user._id, isRevoked: false }, { isRevoked: true });
+    }
 
     await this.logAction({
       adminId,

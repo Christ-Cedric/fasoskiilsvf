@@ -1,6 +1,9 @@
 import bcrypt from 'bcryptjs';
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
-import { User } from '../modules/auth/auth.model.js';
+import { User, RefreshToken, PasswordReset } from '../modules/auth/auth.model.js';
+import { AuditLog } from '../modules/admin/audit-log.model.js';
+import { Claim } from '../modules/admin/claim.model.js';
+import { PlatformSettings } from '../modules/admin/settings.model.js';
 import { Category } from '../modules/categories/category.model.js';
 import { ArtisanProfile } from '../modules/artisans/artisan.model.js';
 import { ServiceRequest } from '../modules/requests/request.model.js';
@@ -27,6 +30,11 @@ async function seed() {
     Report.deleteMany({}),
     ModerationLog.deleteMany({}),
     Notification.deleteMany({}),
+    RefreshToken.deleteMany({}),
+    PasswordReset.deleteMany({}),
+    AuditLog.deleteMany({}),
+    Claim.deleteMany({}),
+    PlatformSettings.deleteMany({}),
   ]);
 
   const salt = await bcrypt.genSalt(10);
@@ -49,6 +57,28 @@ async function seed() {
     fullName: 'Administrateur Principal',
     passwordHash: commonPassword,
     role: 'admin',
+    adminRole: 'SUPER_ADMIN',
+    permissions: ['*'],
+    isVerified: true,
+  });
+
+  // Second administrator with a restricted role, to demonstrate RBAC.
+  await User.create({
+    email: 'moderateur@fasoskills.bf',
+    phone: '+22670000002',
+    fullName: 'Modératrice FasoSkills',
+    passwordHash: commonPassword,
+    role: 'admin',
+    adminRole: 'MODERATOR',
+    permissions: [
+      'artisans:read',
+      'artisans:write',
+      'claims:read',
+      'claims:write',
+      'reports:read',
+      'reports:write',
+      'users:read',
+    ],
     isVerified: true,
   });
 
@@ -106,9 +136,9 @@ async function seed() {
     experienceYears: 7,
     bio: 'Artisan qualifié avec 7 ans d’expérience en dépannage et rénovation.',
     availability: 'Disponible 7j/7',
-    rating: 4.8,
-    reviewsCount: 12,
-    completedJobs: 15,
+    rating: 0,
+    reviewsCount: 0,
+    completedJobs: 0,
     isVerified: true,
     verificationStatus: 'verified',
     documents: [
@@ -126,9 +156,9 @@ async function seed() {
     experienceYears: 5,
     bio: 'Installation solaire et dépannage électrique rapide.',
     availability: 'Disponible',
-    rating: 4.6,
-    reviewsCount: 8,
-    completedJobs: 10,
+    rating: 5,
+    reviewsCount: 1,
+    completedJobs: 1,
     isVerified: true,
     verificationStatus: 'verified',
     documents: [
@@ -316,7 +346,8 @@ async function seed() {
 
   console.log('✅ Database seeded successfully!');
   console.log('Test Accounts (Password: Password123!):');
-  console.log('- Admin: admin@fasoskills.bf');
+  console.log('- Super-admin: admin@fasoskills.bf');
+  console.log('- Modératrice (rôle MODERATOR): moderateur@fasoskills.bf');
   console.log('- Client: client1@fasoskills.bf');
   console.log('- Artisan (vérifié): artisan1@fasoskills.bf');
   console.log('- Artisan (en attente): artisan3@fasoskills.bf');

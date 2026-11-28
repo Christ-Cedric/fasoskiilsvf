@@ -1,0 +1,14 @@
+{
+  "name": "fasoskills-docs",
+  "private": true,
+  "type": "module",
+  "description": "Génère docs/design.pdf, docs/report.pdf et docs/slides.pdf à partir des sources Markdown",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "^4.5.1",
+    "marked": "^17.0.0",
+    "playwright-core": "^1.58.0"
+  }
+}
