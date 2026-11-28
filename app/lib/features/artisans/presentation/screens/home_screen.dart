@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../shared/widgets/ui_kit.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
+import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../notifications/presentation/bloc/notifications_cubit.dart';
 import '../../../requests/presentation/bloc/request_bloc.dart';
 import '../../../requests/presentation/screens/my_requests_screen.dart';

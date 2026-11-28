@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { authService } from './auth.service.js';
+import { passwordResetService } from './password-reset.service.js';
 
 export class AuthController {
   public async register(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -74,6 +75,37 @@ export class AuthController {
     try {
       await authService.changePassword(req.user!.id, req.body);
       res.status(200).json({ data: null, message: 'Password changed' });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  public async forgotPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await passwordResetService.requestReset(req.body);
+      // Same answer whether the account exists or not (no email enumeration).
+      res.status(200).json({
+        data: null,
+        message: 'Si un compte est associé à cet email, un code de réinitialisation vient d\'y être envoyé.',
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  public async verifyResetCode(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await passwordResetService.verifyCode(req.body);
+      res.status(200).json({ data: { valid: true }, message: 'Code valide' });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  public async resetPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await passwordResetService.resetPassword(req.body);
+      res.status(200).json({ data: null, message: 'Mot de passe réinitialisé' });
     } catch (err) {
       next(err);
     }

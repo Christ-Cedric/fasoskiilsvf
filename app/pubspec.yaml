@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  fasoskills_core:
+    path: ../packages/fasoskills_core
   cupertino_icons: ^1.0.8
   flutter_bloc: ^9.0.0
   bloc: ^9.0.0

@@ -1,4 +1,4 @@
-import '../../../../core/errors/result.dart';
+import 'package:fasoskills_core/core/errors/result.dart';
 import '../models/app_notification.dart';
 
 class NotificationPage {

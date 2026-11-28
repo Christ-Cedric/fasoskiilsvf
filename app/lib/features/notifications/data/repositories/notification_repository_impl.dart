@@ -1,7 +1,7 @@
-import '../../../../core/errors/failure.dart';
-import '../../../../core/errors/result.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/utils/json_utils.dart';
+import 'package:fasoskills_core/core/errors/failure.dart';
+import 'package:fasoskills_core/core/errors/result.dart';
+import 'package:fasoskills_core/core/network/api_client.dart';
+import 'package:fasoskills_core/core/utils/json_utils.dart';
 import '../../domain/models/app_notification.dart';
 import '../../domain/repositories/notification_repository.dart';
 

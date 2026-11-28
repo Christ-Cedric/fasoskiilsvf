@@ -55,7 +55,21 @@ Pour exécuter la suite de tests d'intégration automatisés :
 npm test
 ```
 
-### 2. Démarrer l'Application Mobile Flutter (`app/`)
+### Structure du dépôt
+
+| Dossier | Livrable | Contenu |
+| :--- | :--- | :--- |
+| `api/` | API REST + WebSocket | Node.js / Express / MongoDB |
+| `app/` | **App Client / Artisan** | Flutter (mobile + web) — ne contient **aucun** code d'administration |
+| `admin/` | **App d'Administration** | Flutter (web + mobile) — validation des artisans, catégories, modération, statistiques |
+| `packages/fasoskills_core/` | Package partagé | Réseau (HTTP/WS), stockage sécurisé, thème, modèle `User`, `AuthBloc` |
+
+Séparation et sécurité :
+- Les écrans, BLoCs et repositories d'administration n'existent que dans `admin/` : ils ne sont pas embarqués dans l'APK / le build web client-artisan. La CI échoue si du code admin réapparaît dans `app/`.
+- Chaque app n'accepte que ses rôles (`AuthBloc.allowedRoles`) : un compte admin est déconnecté (tokens révoqués) dans l'app client/artisan, et un compte client ou artisan est refusé dans l'app admin.
+- Le contrôle d'accès de référence reste celui de l'API : les routes `/api/admin/*` exigent un JWT de rôle `admin`.
+
+### 2. Démarrer l'Application Client / Artisan (`app/`)
 
 ```bash
 cd app
@@ -70,6 +84,46 @@ flutter test
 # 3. Lancer l'application avec configuration via --dart-define (Exigence F13)
 flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api --dart-define=WS_URL=ws://127.0.0.1:8000/ws
 ```
+
+### 3. Démarrer l'Application d'Administration (`admin/`)
+
+```bash
+cd admin
+flutter pub get
+flutter analyze && flutter test
+
+# Back-office en mode web (ou sur un mobile/émulateur)
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000/api --dart-define=WS_URL=ws://127.0.0.1:8000/ws
+```
+
+Compte : `admin@fasoskills.bf` / `Password123!` (seuls les comptes de rôle `admin` sont acceptés).
+
+---
+
+### 4. Alternative : tout lancer avec Docker 🐳
+
+Prérequis : Docker Desktop (ou Docker Engine + Compose v2).
+
+```bash
+# 1. Créer le fichier d'environnement à la racine (changer les secrets JWT !)
+cp .env.docker.example .env
+
+# 2. Construire et démarrer MongoDB + API + app client/artisan + app admin
+docker compose up -d --build
+
+# 3. Peupler la base avec les comptes de test
+docker compose --profile seed run --rm seed
+```
+
+| Service | URL |
+| :--- | :--- |
+| App Client / Artisan (web) | http://localhost:8080 |
+| App d'Administration (web) | http://localhost:8081 (écoute sur 127.0.0.1 uniquement, `ADMIN_BIND` pour changer) |
+| API REST | http://localhost:8000/api (santé : `/api/health`) |
+| WebSocket | ws://localhost:8000/ws |
+| Boîte mail de test (Mailpit) | http://localhost:8025 — codes OTP « mot de passe oublié » |
+
+Les URLs de l'API sont compilées dans l'app web au build (`PUBLIC_API_BASE_URL`, `PUBLIC_WS_URL` dans `.env`). Si vous les modifiez, reconstruisez avec `docker compose build web admin`. Les données MongoDB sont conservées dans le volume `mongo-data` (`docker compose down -v` pour tout effacer).
 
 ---
 
@@ -93,6 +147,9 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api --dart-define=W
 | `POST` | `/api/auth/register` | Public | 201 | 400, 409, 422 | Inscription client ou artisan |
 | `POST` | `/api/auth/login` | Public | 200 | 401, 422 | Connexion avec émission de paire de tokens |
 | `POST` | `/api/auth/refresh` | Public | 200 | 401 | Rotation stricte du refresh token (A6) |
+| `POST` | `/api/auth/forgot-password` | Public | 200 | 422, 429, 503 | Envoie un code OTP à 6 chiffres sur l'email du compte (réponse identique si l'email est inconnu) |
+| `POST` | `/api/auth/verify-reset-code` | Public | 200 | 400, 422 | Vérifie le code (5 essais max, validité 10 min) |
+| `POST` | `/api/auth/reset-password` | Public | 200 | 400, 422 | Nouveau mot de passe + révocation de toutes les sessions |
 | `POST` | `/api/auth/logout` | Authentifié | 200 | 400 | Révocation de la session en base |
 | `GET` | `/api/auth/me` | Authentifié | 200 | 401 | Profil de l'utilisateur connecté |
 | `GET` | `/api/categories` | Public | 200 | - | Liste des corps de métier actifs (`?includeInactive=true` pour Admin) |
@@ -149,6 +206,28 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api --dart-define=W
 4. **Mises à jour optimistes (F8) :** L'annulation d'une demande met à jour l'interface instantanément avec mécanisme automatique de *rollback* si l'appel réseau échoue.
 5. **Stratégie Cache then Network (F9) :** Le flux des artisans et les catégories sont mis en cache localement pour permettre un démarrage instantané même hors-ligne.
 6. **Rafraîchissement concurrent-safe des tokens (F6) :** En cas d'échecs 401 simultanés sur plusieurs requêtes, une seule demande de refresh est émise, les autres attendent son résultat et sont rejouées.
+
+---
+
+## 🔐 Mot de passe oublié (code OTP par email)
+
+1. Sur l'écran de connexion (app client/artisan ou admin) : **Mot de passe oublié ?** puis saisie de l'email du compte.
+2. L'API envoie un **code à 6 chiffres** à cette adresse (valable 10 min, `PASSWORD_RESET_CODE_TTL_MINUTES`).
+3. L'utilisateur saisit le code puis son nouveau mot de passe ; toutes ses sessions sont fermées et un email de confirmation est envoyé.
+
+Sécurité : seul un hash (HMAC-SHA256) du code est stocké ; 5 essais maximum par code ; un seul code actif par compte, 1 envoi par minute ; la réponse ne révèle pas si un email existe ; les routes `/api/auth/*` sont limitées en débit.
+
+Configuration de l'envoi (`api/.env` ou `.env` à la racine pour Docker) :
+
+| Variable | Exemple Gmail |
+| :--- | :--- |
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORT` / `SMTP_SECURE` | `465` / `true` |
+| `SMTP_USER` | `adresse@gmail.com` |
+| `SMTP_PASS` | mot de passe d'application Google (pas le mot de passe du compte) |
+| `MAIL_FROM` | `FasoSkills <adresse@gmail.com>` |
+
+Sans `SMTP_HOST` : avec Docker, les emails arrivent dans Mailpit (http://localhost:8025) ; avec `npm run dev`, le code est affiché dans le terminal de l'API (jamais en production).
 
 ---
 

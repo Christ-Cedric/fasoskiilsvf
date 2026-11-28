@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import '../../../../core/network/ws_client.dart';
+import 'package:fasoskills_core/core/network/ws_client.dart';
 import '../../domain/models/app_notification.dart';
 import '../../domain/repositories/notification_repository.dart';
 

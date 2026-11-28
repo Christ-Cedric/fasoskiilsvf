@@ -2,11 +2,11 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import 'package:app/core/errors/failure.dart';
-import 'package:app/core/errors/result.dart';
-import 'package:app/features/auth/domain/models/user.dart';
-import 'package:app/features/auth/domain/repositories/auth_repository.dart';
-import 'package:app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:fasoskills_core/core/errors/failure.dart';
+import 'package:fasoskills_core/core/errors/result.dart';
+import 'package:fasoskills_core/features/auth/domain/models/user.dart';
+import 'package:fasoskills_core/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:app/features/artisans/domain/models/artisan.dart';
 import 'package:app/features/artisans/domain/repositories/artisan_repository.dart';
 import 'package:app/features/artisans/presentation/bloc/artisan_list_bloc.dart';

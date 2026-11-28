@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
-import '../../../../core/theme/app_theme.dart';
+import 'package:fasoskills_core/core/theme/app_theme.dart';
 import '../../../artisans/domain/models/artisan.dart';
 import '../../../artisans/domain/repositories/artisan_repository.dart';
-import '../bloc/auth_bloc.dart';
+import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -24,6 +24,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _cityController = TextEditingController(text: 'Ouagadougou');
   String _selectedRole = 'client';
   List<Category> _categories = const [];
+  bool _loadingCategories = false;
   String? _categoryId;
 
   bool get _isArtisan => _selectedRole == 'artisan';
@@ -31,9 +32,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void initState() {
     super.initState();
-    getIt<ArtisanRepository>().getCategories().then((r) {
-      if (mounted) setState(() => _categories = r.dataOrNull ?? const []);
-    });
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    setState(() => _loadingCategories = true);
+    final r = await getIt<ArtisanRepository>().getCategories();
+    if (mounted) {
+      setState(() {
+        _loadingCategories = false;
+        _categories = r.dataOrNull ?? const [];
+      });
+    }
   }
 
   InputDecoration _decoration(String label, IconData icon) => InputDecoration(
@@ -183,19 +193,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     if (_isArtisan) ...[
                       const SizedBox(height: 16),
-                      DropdownButtonFormField<String>(
-                        initialValue: _categoryId,
-                        decoration: _decoration(
-                            'Catégorie de métier', Icons.category_outlined),
-                        items: [
-                          for (final c in _categories)
-                            DropdownMenuItem(value: c.id, child: Text(c.name)),
-                        ],
-                        onChanged: (v) => setState(() => _categoryId = v),
-                        validator: (v) => _isArtisan && v == null
-                            ? 'Choisissez votre métier'
-                            : null,
-                      ),
+                      if (_loadingCategories)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8.0),
+                          child: Center(
+                            child: SizedBox(
+                              height: 24,
+                              width: 24,
+                              child:
+                                  CircularProgressIndicator(strokeWidth: 2.5),
+                            ),
+                          ),
+                        )
+                      else if (_categories.isEmpty)
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Impossible de charger les catégories.',
+                                style:
+                                    TextStyle(color: Colors.red, fontSize: 13),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: _loadCategories,
+                              icon: const Icon(Icons.refresh, size: 16),
+                              label: const Text('Réessayer'),
+                            ),
+                          ],
+                        )
+                      else
+                        DropdownButtonFormField<String>(
+                          initialValue: _categoryId,
+                          decoration: _decoration(
+                              'Catégorie de métier', Icons.category_outlined),
+                          items: [
+                            for (final c in _categories)
+                              DropdownMenuItem(
+                                  value: c.id, child: Text(c.name)),
+                          ],
+                          onChanged: (v) => setState(() => _categoryId = v),
+                          validator: (v) => _isArtisan && v == null
+                              ? 'Choisissez votre métier'
+                              : null,
+                        ),
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: _specialtyController,

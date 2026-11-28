@@ -5,7 +5,7 @@ import '../../../../shared/widgets/account_section.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../notifications/presentation/bloc/notifications_cubit.dart';
 import '../../../requests/presentation/bloc/request_bloc.dart';
-import '../bloc/auth_bloc.dart';
+import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
 import '../widgets/profile_photo_sheet.dart';
 
 /// Client profile tab.

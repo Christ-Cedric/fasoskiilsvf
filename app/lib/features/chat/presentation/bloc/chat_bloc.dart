@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import '../../../../core/network/ws_client.dart';
+import 'package:fasoskills_core/core/network/ws_client.dart';
 import '../../domain/models/message.dart';
 import '../../domain/repositories/chat_repository.dart';
 

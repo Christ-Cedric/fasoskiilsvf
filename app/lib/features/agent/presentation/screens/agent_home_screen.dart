@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../shared/widgets/ui_kit.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
+import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../notifications/presentation/bloc/notifications_cubit.dart';
 import '../bloc/artisan_work_cubit.dart';
 import 'agent_requests_screen.dart';

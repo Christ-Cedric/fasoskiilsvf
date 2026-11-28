@@ -7,7 +7,7 @@ import '../../../../shared/widgets/account_section.dart';
 import '../../../../shared/widgets/ui_kit.dart';
 import '../../../artisans/domain/models/artisan.dart';
 import '../../../artisans/domain/repositories/artisan_repository.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
+import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/widgets/profile_photo_sheet.dart';
 import '../bloc/artisan_work_cubit.dart';
 
@@ -40,9 +40,7 @@ class AgentProfileScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(22)),
                   child: Row(children: [
                     EditableProfileAvatar(
-                        user: user,
-                        size: 66,
-                        verified: status == 'verified'),
+                        user: user, size: 66, verified: status == 'verified'),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(

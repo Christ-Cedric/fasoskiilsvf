@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../shared/widgets/ui_kit.dart';
-import '../../domain/models/user.dart';
-import '../../domain/repositories/auth_repository.dart';
-import '../bloc/auth_bloc.dart';
+import 'package:fasoskills_core/features/auth/domain/models/user.dart';
+import 'package:fasoskills_core/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
 
 /// Modal bottom sheet allowing users to:
 /// 1. Pick a photo from Gallery
@@ -98,8 +98,7 @@ Future<void> showProfilePhotoSheet(BuildContext context, User user) async {
                   await updatePhoto(b64);
                 } catch (e) {
                   if (context.mounted) {
-                    showFeedback(
-                        context, 'Impossible de charger l’image: $e',
+                    showFeedback(context, 'Impossible de charger l’image: $e',
                         error: true);
                   }
                 }
@@ -160,7 +159,8 @@ Future<void> showProfilePhotoSheet(BuildContext context, User user) async {
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
                         color: Palette.danger)),
-                subtitle: const Text('Rétablir l’image et les initiales par défaut',
+                subtitle: const Text(
+                    'Rétablir l’image et les initiales par défaut',
                     style: TextStyle(fontSize: 12, color: Palette.muted)),
                 onTap: () async {
                   Navigator.pop(ctx);

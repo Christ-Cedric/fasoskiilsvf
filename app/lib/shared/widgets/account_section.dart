@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/di/injection.dart';
-import '../../features/auth/domain/models/user.dart';
-import '../../features/auth/domain/repositories/auth_repository.dart';
-import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:fasoskills_core/features/auth/domain/models/user.dart';
+import 'package:fasoskills_core/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/widgets/profile_photo_sheet.dart';
 import 'ui_kit.dart';
 
@@ -49,53 +50,6 @@ class AccountSection extends StatelessWidget {
         context.read<AuthBloc>().add(UserUpdated(u));
         showFeedback(context, 'Profil mis à jour');
       },
-      failure: (f) => showFeedback(context, f.message, error: true),
-    );
-  }
-
-  Future<void> _changePassword(BuildContext context) async {
-    final current = TextEditingController();
-    final next = TextEditingController();
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Mot de passe',
-            style: TextStyle(fontWeight: FontWeight.w800)),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-              controller: current,
-              obscureText: true,
-              decoration:
-                  const InputDecoration(labelText: 'Mot de passe actuel')),
-          const SizedBox(height: 10),
-          TextField(
-              controller: next,
-              obscureText: true,
-              decoration: const InputDecoration(
-                  labelText: 'Nouveau (6 caractères min.)')),
-        ]),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Changer')),
-        ],
-      ),
-    );
-    if (saved != true || !context.mounted) return;
-    if (next.text.length < 6) {
-      showFeedback(
-          context, 'Le nouveau mot de passe doit faire au moins 6 caractères',
-          error: true);
-      return;
-    }
-    final result = await getIt<AuthRepository>()
-        .changePassword(currentPassword: current.text, newPassword: next.text);
-    if (!context.mounted) return;
-    result.when(
-      success: (_) => showFeedback(context, 'Mot de passe modifié'),
       failure: (f) => showFeedback(context, f.message, error: true),
     );
   }
@@ -146,8 +100,11 @@ class AccountSection extends StatelessWidget {
                 '${user.fullName}${(user.phone ?? '').isNotEmpty ? ' · ${user.phone}' : ''}',
                 () => _editIdentity(context)),
             const Divider(height: 1, indent: 52),
-            _row(Icons.lock_outline_rounded, 'Mot de passe',
-                'Modifier mon mot de passe', () => _changePassword(context)),
+            _row(
+                Icons.lock_outline_rounded,
+                'Mot de passe',
+                'Modifier mon mot de passe',
+                () => context.push('/change-password')),
             const Divider(height: 1, indent: 52),
             _row(Icons.logout_rounded, 'Se déconnecter', user.email,
                 () => _logout(context),

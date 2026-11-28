@@ -1,6 +1,6 @@
-import '../../../../core/errors/failure.dart';
-import '../../../../core/errors/result.dart';
-import '../../../../core/network/api_client.dart';
+import 'package:fasoskills_core/core/errors/failure.dart';
+import 'package:fasoskills_core/core/errors/result.dart';
+import 'package:fasoskills_core/core/network/api_client.dart';
 import '../../domain/models/message.dart';
 import '../../domain/repositories/chat_repository.dart';
 

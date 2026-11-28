@@ -1,0 +1,95 @@
+name: fasoskills
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 8000
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/fasoskills
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Définissez JWT_ACCESS_SECRET dans .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Définissez JWT_REFRESH_SECRET dans .env}
+      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      # Envoi des codes OTP "mot de passe oublié".
+      # Par défaut : Mailpit (boîte mail de test, http://localhost:8025).
+      # Pour de vrais emails, renseignez SMTP_* dans .env (ex. Gmail, Brevo).
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-FasoSkills <no-reply@fasoskills.bf>}
+      PASSWORD_RESET_CODE_TTL_MINUTES: ${PASSWORD_RESET_CODE_TTL_MINUTES:-10}
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  # Boîte mail de développement : capture tous les emails envoyés par l'API
+  # (interface web http://localhost:8025). Aucun email ne part vers Internet.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+  # Peuplement de la base (comptes de test) : docker compose run --rm seed
+  seed:
+    build: ./api
+    profiles: ["seed"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/fasoskills
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+    command: ["node", "dist/scripts/seed.js"]
+
+  # App client / artisan
+  web:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+      args:
+        API_BASE_URL: ${PUBLIC_API_BASE_URL:-http://localhost:8000/api}
+        WS_URL: ${PUBLIC_WS_URL:-ws://localhost:8000/ws}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+  # App d'administration (build séparé, aucun code admin dans l'app client/artisan).
+  # Exposée uniquement sur la machine hôte par défaut (ADMIN_BIND=0.0.0.0 pour l'ouvrir).
+  admin:
+    build:
+      context: .
+      dockerfile: admin/Dockerfile
+      args:
+        API_BASE_URL: ${PUBLIC_API_BASE_URL:-http://localhost:8000/api}
+        WS_URL: ${PUBLIC_WS_URL:-ws://localhost:8000/ws}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${ADMIN_BIND:-127.0.0.1}:${ADMIN_PORT:-8081}:80"
+
+volumes:
+  mongo-data:

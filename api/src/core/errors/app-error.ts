@@ -40,3 +40,15 @@ export class ConflictError extends AppError {
     super(409, 'CONFLICT', message);
   }
 }
+
+export class TooManyRequestsError extends AppError {
+  constructor(message = 'Too many requests, please try again later.') {
+    super(429, 'TOO_MANY_REQUESTS', message);
+  }
+}
+
+export class BadRequestError extends AppError {
+  constructor(message = 'Bad request', code = 'BAD_REQUEST') {
+    super(400, code, message);
+  }
+}

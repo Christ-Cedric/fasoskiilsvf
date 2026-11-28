@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:fasoskills_core/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fasoskills_core/features/auth/presentation/screens/forgot_password_screen.dart';
+import '../di/injection.dart';
+import 'package:fasoskills_core/features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
-import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/auth/presentation/screens/change_password_screen.dart';
+import 'package:fasoskills_core/features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/profile_screen.dart';
 import '../../features/artisans/presentation/screens/home_screen.dart';
 import '../../features/artisans/presentation/screens/artisans_screen.dart';
@@ -19,25 +23,26 @@ import '../../features/agent/presentation/screens/agent_home_screen.dart';
 import '../../features/agent/presentation/screens/agent_requests_screen.dart';
 import '../../features/agent/presentation/screens/agent_missions_screen.dart';
 import '../../features/agent/presentation/screens/agent_profile_screen.dart';
-import '../../features/admin/dashboard/presentation/screens/admin_dashboard_screen.dart';
-import '../../features/admin/artisans/presentation/screens/admin_artisans_screen.dart';
-import '../../features/admin/artisans/presentation/screens/admin_artisan_detail_screen.dart';
-import '../../features/admin/categories/presentation/screens/admin_categories_screen.dart';
-import '../../features/admin/moderation/presentation/screens/admin_moderation_screen.dart';
-import '../../features/admin/profile/presentation/screens/admin_profile_screen.dart';
 import '../../shared/widgets/role_shells.dart';
 
-/// Which part of the app a location belongs to. Each role may only enter its own
+/// Which part of the app a location belongs to (client/artisan app only:
+/// the administration back-office is a separate application, `admin/`). Each role may only enter its own
 /// space; `/chat/*` and `/notifications` are shared and scoped by the API.
-enum _Space { auth, client, artisan, admin, shared }
+enum _Space { auth, client, artisan, shared }
 
 _Space _spaceOf(String loc) {
-  if (loc == '/splash' || loc == '/login' || loc == '/register') {
+  if (loc == '/splash' ||
+      loc == '/login' ||
+      loc == '/register' ||
+      loc == '/forgot-password') {
     return _Space.auth;
   }
-  if (loc.startsWith('/admin')) return _Space.admin;
   if (loc.startsWith('/agent')) return _Space.artisan;
-  if (loc.startsWith('/chat/') || loc == '/notifications') return _Space.shared;
+  if (loc.startsWith('/chat/') ||
+      loc == '/notifications' ||
+      loc == '/change-password') {
+    return _Space.shared;
+  }
   return _Space.client;
 }
 
@@ -47,7 +52,6 @@ class AppRouter {
   AppRouter({required this.authBloc});
 
   static String homeFor(Authenticated auth) {
-    if (auth.user.isAdmin) return '/admin/dashboard';
     if (auth.user.isArtisan) return '/agent/home';
     return '/home';
   }
@@ -59,7 +63,8 @@ class AppRouter {
       final authState = authBloc.state;
       final loc = state.matchedLocation;
       final space = _spaceOf(loc);
-      final isAuthScreen = loc == '/login' || loc == '/register';
+      final isAuthScreen =
+          loc == '/login' || loc == '/register' || loc == '/forgot-password';
       final isSplash = loc == '/splash';
 
       // Initial session check: show splash without redirecting away from it.
@@ -88,7 +93,6 @@ class AppRouter {
         _Space.shared => true,
         _Space.client => authState.user.isClient,
         _Space.artisan => authState.user.isArtisan,
-        _Space.admin => authState.user.isAdmin,
         _Space.auth => false,
       };
       return allowed ? null : home;
@@ -100,6 +104,17 @@ class AppRouter {
       GoRoute(
           path: '/register',
           builder: (context, state) => const RegisterScreen()),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => ForgotPasswordScreen(
+          repository: getIt<AuthRepository>(),
+          initialEmail: state.uri.queryParameters['email'],
+          onDone: () => context.go('/login'),
+        ),
+      ),
+      GoRoute(
+          path: '/change-password',
+          builder: (context, state) => const ChangePasswordScreen()),
 
       // ── Client space ───────────────────────────────────────────────────────
       StatefulShellRoute.indexedStack(
@@ -193,28 +208,6 @@ class AppRouter {
       GoRoute(
           path: '/notifications',
           builder: (context, state) => const NotificationsScreen()),
-
-      // ── Admin Routes (§7.2) ──────────────────────────────────────────────
-      GoRoute(
-          path: '/admin/dashboard',
-          builder: (context, state) => const AdminDashboardScreen()),
-      GoRoute(
-          path: '/admin/artisans',
-          builder: (context, state) => const AdminArtisansScreen()),
-      GoRoute(
-        path: '/admin/artisans/:id',
-        builder: (context, state) =>
-            AdminArtisanDetailScreen(artisanId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-          path: '/admin/categories',
-          builder: (context, state) => const AdminCategoriesScreen()),
-      GoRoute(
-          path: '/admin/moderation',
-          builder: (context, state) => const AdminModerationScreen()),
-      GoRoute(
-          path: '/admin/profile',
-          builder: (context, state) => const AdminProfileScreen()),
     ],
   );
 }
